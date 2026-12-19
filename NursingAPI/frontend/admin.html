@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#123246">
+  <title>لوحة إدارة حياة كير</title>
+  <link rel="icon" type="image/png" href="favicon.png?v=3">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="admin.css?v=4">
+  <link rel="stylesheet" href="phase1.css?v=3">
+</head>
+<body class="admin-page">
+  <header class="admin-header">
+    <a class="admin-brand" href="index.html" aria-label="العودة إلى الموقع">
+      <img src="logo-mark.png?v=3" alt="حياة كير" width="40" height="40">
+      <span>حياة كير <small class="brand-sub">لوحة الإدارة</small></span>
+    </a>
+    <div class="admin-account">
+      <a class="admin-button header-link" href="index.html" target="_blank" rel="noopener noreferrer">عرض الموقع ↗</a>
+      <span id="accountLabel" class="account-label"></span>
+      <button id="logoutButton" class="admin-button quiet" type="button" hidden>تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section id="loginPanel" class="login-panel" aria-labelledby="loginTitle">
+      <img class="login-logo" src="logo-mark.png?v=3" alt="حياة كير" width="76" height="76">
+      <h1 id="loginTitle">تسجيل دخول الإدارة</h1>
+      <p class="admin-muted">استخدم البريد وكلمة المرور اللذين أنشأهما مسؤول النظام.</p>
+      <form id="loginForm" novalidate>
+        <label for="loginEmail">البريد الإلكتروني</label>
+        <input id="loginEmail" name="username" type="email" autocomplete="username" required>
+        <p class="field-error" data-field-error="username" aria-live="polite"></p>
+        <label for="loginPassword">كلمة المرور</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+        <p class="field-error" data-field-error="password" aria-live="polite"></p>
+        <button class="admin-button primary wide" type="submit">دخول آمن</button>
+        <p id="loginMessage" class="admin-message" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden>
+      <nav id="adminNav" class="admin-nav" aria-label="أقسام لوحة الإدارة" hidden>
+        <button type="button" class="nav-button active" data-screen="requests">الطلبات <span id="navNewBadge" class="nav-badge" hidden>0</span></button>
+        <button type="button" class="nav-button" data-screen="schedule">الجدول</button>
+        <button type="button" class="nav-button manager-only" data-screen="staffDirectory">الطاقم</button>
+        <button type="button" class="nav-button manager-only" data-screen="services">الخدمات والأسعار</button>
+        <button type="button" class="nav-button manager-only" data-screen="areas">المناطق</button>
+        <button type="button" class="nav-button manager-only" data-screen="site">بيانات الموقع</button>
+        <button type="button" class="nav-button" data-screen="users">الفريق</button>
+        <button type="button" class="nav-button" data-screen="password">كلمة المرور</button>
+      </nav>
+
+      <section id="screen-requests" class="admin-screen">
+        <div class="screen-heading">
+          <div><p class="admin-eyebrow">إدارة التشغيل · حياة كير</p><h1>طلبات الخدمة</h1></div>
+          <div class="heading-actions">
+            <button id="exportCsvButton" class="admin-button quiet" type="button">تصدير CSV</button>
+            <button id="refreshButton" class="admin-button primary" type="button">↻ تحديث</button>
+          </div>
+        </div>
+        <div id="statsCards" class="stats-grid" aria-live="polite">
+          <button type="button" class="stat-card stat-total" data-filter-status=""><span>كل الطلبات</span><strong id="statTotal">—</strong></button>
+          <button type="button" class="stat-card stat-new" data-filter-status="new"><span>جديدة (بانتظار الرد)</span><strong id="statNew">—</strong></button>
+          <button type="button" class="stat-card stat-contacted" data-filter-status="contacted"><span>تم التواصل</span><strong id="statContacted">—</strong></button>
+          <button type="button" class="stat-card stat-confirmed" data-filter-status="confirmed"><span>مؤكدة</span><strong id="statConfirmed">—</strong></button>
+          <button type="button" class="stat-card stat-completed" data-filter-status="completed"><span>مكتملة</span><strong id="statCompleted">—</strong></button>
+          <button type="button" class="stat-card stat-cancelled" data-filter-status="cancelled"><span>ملغية / مرفوضة</span><strong id="statCancelled">—</strong></button>
+        </div>
+        <div id="quickStatusBar" class="quick-status-bar" role="group" aria-label="تصفية سريعة حسب الحالة">
+          <button type="button" class="quick-pill active" data-quick-status="">الكل</button>
+          <button type="button" class="quick-pill" data-quick-status="new">جديدة</button>
+          <button type="button" class="quick-pill" data-quick-status="contacted">تم التواصل</button>
+          <button type="button" class="quick-pill" data-quick-status="confirmed">مؤكدة</button>
+          <button type="button" class="quick-pill" data-quick-status="completed">مكتملة</button>
+          <button type="button" class="quick-pill" data-quick-status="cancelled">ملغية</button>
+        </div>
+        <form id="requestFilters" class="filter-panel">
+          <label>الحالة<select name="status"><option value="">كل الحالات</option></select></label>
+          <label>الخدمة<select name="service_id"><option value="">كل الخدمات</option></select></label>
+          <label>بحث بالاسم أو الهاتف<input name="search" type="search" maxlength="100"></label>
+          <label>من تاريخ<input name="date_from" type="date"></label>
+          <label>إلى تاريخ<input name="date_to" type="date"></label>
+          <label>ترتيب حسب<select name="sort_by">
+            <option value="created_at">تاريخ الطلب</option><option value="preferred_date">اليوم المفضل</option>
+            <option value="scheduled_at">الموعد المحدد</option><option value="status">الحالة</option><option value="id">رقم الطلب</option>
+          </select></label>
+          <label>الاتجاه<select name="order"><option value="desc">الأحدث / تنازلي</option><option value="asc">الأقدم / تصاعدي</option></select></label>
+          <div class="filter-actions"><button class="admin-button primary" type="submit">تطبيق</button><button id="clearFilters" class="admin-button quiet" type="button">مسح الفلاتر</button></div>
+        </form>
+        <p id="requestState" class="screen-state" role="status" aria-live="polite">جاري تحميل الطلبات…</p>
+        <div id="requestList" class="request-list"></div>
+        <div class="pagination"><button id="previousPage" class="admin-button quiet" type="button">السابق</button><span id="pageLabel" aria-live="polite">—</span><button id="nextPage" class="admin-button quiet" type="button">التالي</button></div>
+      </section>
+
+      <section id="screen-users" class="admin-screen" hidden>
+        <div class="screen-heading"><div><p class="admin-eyebrow">الحسابات</p><h1>فريق العمل</h1></div></div>
+        <p class="admin-muted">الأسماء والأدوار فقط. أنشئ الحسابات من أمر create_admin الموضح في دليل التشغيل.</p>
+        <p id="usersState" class="screen-state" role="status" aria-live="polite">جاري التحميل…</p>
+        <div id="usersList" class="entity-list"></div>
+      </section>
+
+      <section id="screen-schedule" class="admin-screen" hidden>
+        <div class="screen-heading"><div><p class="admin-eyebrow">التشغيل اليومي</p><h1>جدول الزيارات</h1></div>
+          <button id="scheduleRefresh" class="admin-button quiet" type="button">تحديث</button></div>
+        <div class="editor-panel">
+          <div class="schedule-controls">
+            <button id="schedulePrevious" class="admin-button quiet" type="button">اليوم السابق</button>
+            <button id="scheduleToday" class="admin-button quiet" type="button">اليوم</button>
+            <button id="scheduleNext" class="admin-button quiet" type="button">اليوم التالي</button>
+            <label>التاريخ<input id="scheduleDate" type="date"></label>
+            <label>الطاقم<select id="scheduleStaff"><option value="">كل الطاقم</option></select></label>
+            <label>الحالة<select id="scheduleStatus"><option value="">كل الحالات</option>
+              <option value="new">جديد</option><option value="contacted">تم التواصل</option>
+              <option value="confirmed">مؤكد</option><option value="in_progress">جاري التنفيذ</option>
+              <option value="completed">مكتمل</option><option value="cancelled">ملغي</option><option value="rejected">مرفوض</option>
+            </select></label>
+          </div>
+          <div id="scheduleWeek" class="schedule-week"></div>
+        </div>
+        <p id="scheduleState" class="screen-state" role="status"></p>
+        <div id="scheduleVisits" class="schedule-list"></div>
+        <section class="editor-panel"><h2>غير مُسندة</h2><p id="unassignedState" class="admin-muted"></p>
+          <div id="scheduleUnassigned" class="schedule-list"></div></section>
+      </section>
+
+      <section id="screen-staffDirectory" class="admin-screen" hidden>
+        <div class="screen-heading"><div><p class="admin-eyebrow">ملفات مقدمي الخدمة</p><h1>الطاقم</h1></div>
+          <button id="addStaff" class="admin-button primary" type="button">إضافة ملف</button></div>
+        <form id="staffFilterForm" class="filter-panel">
+          <label>النوع<select name="kind"><option value="">الكل</option><option value="nurse">تمريض</option><option value="doctor">طبيب</option><option value="technician">فني</option></select></label>
+          <label>الحالة<select name="active"><option value="">الكل</option><option value="true">نشط</option><option value="false">موقوف</option></select></label>
+          <label>النشر<select name="public"><option value="">الكل</option><option value="true">منشور</option><option value="false">غير منشور</option></select></label>
+          <label>بحث<input name="search" type="search" maxlength="100"></label>
+          <div class="filter-actions"><button class="admin-button primary" type="submit">بحث</button></div>
+        </form>
+        <p id="staffListState" class="screen-state" role="status"></p>
+        <div id="staffList" class="entity-list"></div><div id="staffEditor" hidden></div>
+      </section>
+
+      <section id="screen-services" class="admin-screen" hidden>
+        <div class="screen-heading"><div><p class="admin-eyebrow">كتالوج الموقع</p><h1>الخدمات والأسعار</h1></div><button id="reloadServices" class="admin-button quiet" type="button">تحديث</button></div>
+        <form id="newServiceForm" class="editor-panel" novalidate>
+          <h2>إضافة خدمة</h2>
+          <div class="editor-grid">
+            <label>المعرّف بالإنجليزية<input name="slug" required maxlength="80" placeholder="home-nursing"><span class="field-error" data-field-error="slug"></span></label>
+            <label>اسم الخدمة بالعربية<input name="title_ar" required maxlength="150"><span class="field-error" data-field-error="title_ar"></span></label>
+            <label class="wide-field">الوصف<textarea name="description_ar" rows="2"></textarea><span class="field-error" data-field-error="description_ar"></span></label>
+            <label>الرمز<input name="icon" maxlength="50" placeholder="🩺"></label>
+            <label>وحدة السعر<select name="unit"><option value="visit">للزيارة</option><option value="shift">لكل وردية</option><option value="day">لليوم</option></select><span class="field-error" data-field-error="price.unit"></span></label>
+          </div>
+          <button class="admin-button primary" type="submit">إضافة الخدمة</button>
+        </form>
+        <div class="editor-panel">
+          <h2>تصنيفات الخدمات</h2>
+          <form id="newCategoryForm">
+            <div class="editor-grid">
+              <label>المعرّف بالإنجليزية<input name="slug" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>
+              <label>اسم التصنيف<input name="title_ar" required minlength="2" maxlength="150"></label>
+              <label>الترتيب<input name="sort_order" type="number" min="0" max="32000" value="0" required></label>
+            </div>
+            <button class="admin-button primary" type="submit">إضافة تصنيف</button>
+          </form>
+          <div id="categoryList" class="entity-list"></div>
+        </div>
+        <p id="servicesState" class="screen-state" role="status" aria-live="polite">جاري التحميل…</p>
+        <div id="servicesList" class="entity-list"></div>
+      </section>
+
+      <section id="screen-areas" class="admin-screen" hidden>
+        <div class="screen-heading"><div><p class="admin-eyebrow">نطاق التغطية</p><h1>مناطق الخدمة</h1></div><button id="reloadAreas" class="admin-button quiet" type="button">تحديث</button></div>
+        <form id="newAreaForm" class="editor-panel" novalidate>
+          <h2>إضافة منطقة</h2>
+          <div class="editor-grid">
+            <label>اسم المنطقة<input name="name_ar" required maxlength="100"><span class="field-error" data-field-error="name_ar"></span></label>
+            <label>المحافظة<input name="governorate" value="الفيوم" maxlength="100"></label>
+            <label>رسوم الانتقال (جنيه)<input name="transport_fee" inputmode="decimal" type="number" min="0" step="0.01"><span class="field-error" data-field-error="transport_fee"></span></label>
+          </div>
+          <button class="admin-button primary" type="submit">إضافة المنطقة</button>
+        </form>
+        <p id="areasState" class="screen-state" role="status" aria-live="polite">جاري التحميل…</p>
+        <div id="areasList" class="entity-list"></div>
+      </section>
+
+      <section id="screen-site" class="admin-screen" hidden>
+        <div class="screen-heading"><div><p class="admin-eyebrow">محتوى وهوية</p><h1>إعدادات الموقع</h1></div><button id="reloadSite" class="admin-button quiet" type="button">إعادة تحميل</button></div>
+        <p class="admin-note">راجع التغييرات قبل حفظها. الألوان ومعلومات التواصل تظهر للزوار عند الحفظ.</p>
+        <form id="siteForm" class="editor-panel" novalidate>
+          <h2>الهوية والتواصل</h2>
+          <div id="siteFields" class="editor-grid"></div>
+          <button class="admin-button primary" type="submit">حفظ بيانات الموقع</button>
+        </form>
+        <div class="editor-panel">
+          <h2>مميزات الخدمة</h2><p class="admin-muted">ترتيب العناصر هنا هو ترتيب ظهورها في الموقع.</p>
+          <div id="trustItems" class="dynamic-list"></div>
+          <div class="dynamic-actions"><button id="addTrustItem" class="admin-button quiet" type="button">إضافة ميزة</button><button id="saveTrustItems" class="admin-button primary" type="button">حفظ المميزات</button></div>
+        </div>
+        <div class="editor-panel">
+          <h2>خطوات الطلب</h2><p class="admin-muted">يمكنك إضافة خطوة أو حذفها أو تغيير ترتيبها.</p>
+          <div id="siteSteps" class="dynamic-list"></div>
+          <div class="dynamic-actions"><button id="addStep" class="admin-button quiet" type="button">إضافة خطوة</button><button id="saveSteps" class="admin-button primary" type="button">حفظ الخطوات</button></div>
+        </div>
+      </section>
+
+      <section id="screen-password" class="admin-screen" hidden>
+        <div class="screen-heading"><div><p class="admin-eyebrow">أمان الحساب</p><h1>تغيير كلمة المرور</h1></div></div>
+        <form id="passwordForm" class="editor-panel password-panel" novalidate>
+          <label>كلمة المرور الحالية<input name="current_password" type="password" autocomplete="current-password" required><span class="field-error" data-field-error="current_password"></span></label>
+          <label>كلمة المرور الجديدة<input name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><span class="field-error" data-field-error="new_password"></span></label>
+          <p class="admin-muted">استخدم من 8 إلى 128 حرفًا. بعد التغيير سجّل الدخول بكلمة المرور الجديدة.</p>
+          <button class="admin-button primary" type="submit">تحديث كلمة المرور</button>
+        </form>
+      </section>
+
+      <p id="globalMessage" class="global-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <dialog id="requestDialog" class="request-dialog" aria-labelledby="detailTitle">
+    <div class="dialog-heading"><div><p class="admin-eyebrow">تفاصيل الطلب</p><h2 id="detailTitle">طلب</h2></div><button id="closeDialog" class="admin-button quiet" type="button" aria-label="إغلاق">إغلاق</button></div>
+    <div id="requestDetail" class="request-detail"></div>
+  </dialog>
+
+  <dialog id="staffPreviewDialog" class="request-dialog"><div id="staffPreviewContent"></div><button id="closeStaffPreview" class="admin-button quiet" type="button">إغلاق</button></dialog>
+  <script src="config.js"></script>
+  <script src="cairo-time.js"></script>
+  <script src="staff-admin.js"></script>
+  <script src="schedule-admin.js"></script>
+  <script src="admin.js?v=5"></script>
+</body>
+</html>

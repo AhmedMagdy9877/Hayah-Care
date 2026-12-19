@@ -1,0 +1,33 @@
+.category-title{grid-column:1/-1;margin:16px 0 0;font-size:1.2rem;color:var(--site-secondary,#123246)}
+.area-price-editor{margin-top:14px;border-top:1px solid #dce8ea;padding-top:10px}
+.area-price-editor summary{cursor:pointer;font-weight:800;min-height:44px;padding:8px 0}
+.area-price-body{padding:8px 0}
+.area-price-body .editor-grid{margin-bottom:10px}
+[hidden]{display:none!important}
+.staff-choices,.staff-check-grid,.staff-editor-rows{display:grid;gap:8px}
+.staff-choices{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+.staff-chip,.staff-small-button{font:inherit;cursor:pointer;min-height:44px;border:1px solid #c9d9dd;border-radius:12px;background:#fff;color:#17313d;padding:8px}
+.staff-chip{display:flex;align-items:center;gap:8px;text-align:start;flex-wrap:wrap}
+.staff-chip small{color:#087f8c;font-weight:800}
+.staff-photo,.staff-initial{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.staff-initial{display:grid;place-items:center;background:#dff4ee;font-weight:800}
+.staff-dialog{width:min(500px,calc(100% - 24px));max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:20px;color:#17313d}
+.staff-dialog::backdrop{background:#081d28a6}
+.staff-dialog .staff-photo{width:80px;height:80px}
+.staff-check-grid{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
+.staff-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important;min-height:44px}
+.staff-check input{min-height:20px;width:20px}
+.staff-edit-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end;margin:8px 0}
+.staff-edit-row label{margin:4px 0}
+#staffEditor .admin-button{margin:5px 0 5px 6px}
+@media(max-width:600px){.staff-edit-row{grid-template-columns:1fr;align-items:stretch}}
+.schedule-controls,.schedule-week{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.schedule-week{margin-top:12px;align-items:center}
+.schedule-controls label{margin:0}
+.schedule-list{display:grid;gap:8px}
+.schedule-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:8px;align-items:center;background:#fff;border:1px solid #dde8ea;border-radius:14px;padding:12px;overflow-wrap:anywhere}
+.schedule-cell small,.schedule-cell span{display:block}
+.schedule-cell small{color:#5c747e;font-size:.75rem}
+.assignment-message{color:#8b331d}
+@media(max-width:900px){.schedule-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.schedule-row{grid-template-columns:1fr}.schedule-controls{align-items:stretch}.schedule-controls label{width:100%}.schedule-week .admin-button{flex:1 1 28%}}
