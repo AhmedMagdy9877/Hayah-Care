@@ -52,7 +52,17 @@ class Settings(BaseSettings):
     SMS_MAX_PER_HOUR: int = Field(default=60, ge=1)
     SMS_BRAND_NAME: str = "حياة كير"
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    CARE_UPLOAD_DIR: str = "var/care_uploads"
+    CARE_UPLOAD_MAX_BYTES: int = Field(default=10 * 1024 * 1024, ge=1024, le=25 * 1024 * 1024)
+    CARE_PORTAL_URL: str | None = None
+    WHATSAPP_ACCOUNT_SID: str | None = None
+    WHATSAPP_AUTH_TOKEN: str | None = None
+    WHATSAPP_FROM_NUMBER: str | None = None
+    WHATSAPP_CONTENT_SID: str | None = None
+    CARE_NOTIFICATION_WORKER_ENABLED: bool = True
+    CARE_VISIT_REMINDER_MINUTES: int | None = Field(default=None, ge=1, le=10080)
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     @property
     def cors_origins_list(self) -> list[str]:

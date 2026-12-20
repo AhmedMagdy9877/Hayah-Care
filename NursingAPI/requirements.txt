@@ -9,3 +9,5 @@ PyJWT
 pwdlib[argon2]
 python-multipart
 tzdata
+Pillow>=12.0
+cryptography>=46.0

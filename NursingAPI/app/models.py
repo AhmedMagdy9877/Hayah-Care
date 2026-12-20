@@ -8,6 +8,7 @@ from app.staff.models import StaffMember, StaffCredential, StaffService, StaffAr
 from app.customers.models import Customer
 from app.service_requests.models import ServiceRequest, RequestStatusHistory
 from app.site_settings.models import SiteSettings, TrustItem, ProcessStep
+from app.patient_care.models import CareAccount, Patient, PatientAccess, CareAudit, CareEntry, CareTreatment, CareShift, CareAppointment, CareDocument, CareNotification
 
 __all__ = [
     "AdminUser",

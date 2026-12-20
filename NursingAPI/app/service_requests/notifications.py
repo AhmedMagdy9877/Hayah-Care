@@ -236,10 +236,7 @@ def send_new_request_customer_sms(
     request_id: int,
     service_title: str,
 ) -> None:
-    text = (
-        f"{settings.SMS_BRAND_NAME}: تم استلام طلبك رقم #{request_id} "
-        f"لخدمة ({service_title}). سنتواصل معك قريبًا لتأكيد الموعد والتفاصيل."
-    )
+    text = f"{settings.SMS_BRAND_NAME}: تم استلام طلبك رقم #{request_id}. راجع البوابة الآمنة للتفاصيل."
     _send_sms(phone, text)
 
 
@@ -253,35 +250,6 @@ def send_request_update_customer_sms(
     final_price: Decimal | None = None,
     event: str = "status",
 ) -> None:
-    if event == "assignment":
-        parts = [
-            f"{settings.SMS_BRAND_NAME}: تم تعيين مقدم خدمة لطلبك رقم #{request_id} ({service_title})."
-        ]
-        if staff_name:
-            parts.append(f"مقدم الخدمة: {staff_name}.")
-        if scheduled_at is not None:
-            parts.append(f"الموعد: {_to_local_time(scheduled_at):%Y-%m-%d %H:%M}.")
-        _send_sms(phone, " ".join(parts))
-        return
-
-    if status_value == "confirmed":
-        parts = [f"{settings.SMS_BRAND_NAME}: تم تأكيد طلبك رقم #{request_id} ({service_title})."]
-        if staff_name:
-            parts.append(f"مقدم الخدمة: {staff_name}.")
-        if scheduled_at is not None:
-            parts.append(f"الموعد: {_to_local_time(scheduled_at):%Y-%m-%d %H:%M}.")
-        if final_price is not None:
-            parts.append(f"السعر النهائي: {final_price} جنيه.")
-        _send_sms(phone, " ".join(parts))
-    elif status_value == "cancelled":
-        text = (
-            f"{settings.SMS_BRAND_NAME}: تم إلغاء طلبك رقم #{request_id} "
-            f"({service_title}). للاستفسار يسعدنا تواصلك معنا."
-        )
-        _send_sms(phone, text)
-    elif status_value == "completed":
-        text = (
-            f"{settings.SMS_BRAND_NAME}: شكرًا لاختيارك لنا! "
-            f"تم إتمام طلبك رقم #{request_id} ({service_title}). نتمنى لكم دوام الصحة."
-        )
+    if event == "assignment" or status_value in ("confirmed", "cancelled", "completed"):
+        text = f"{settings.SMS_BRAND_NAME}: يوجد تحديث لطلبك رقم #{request_id}. راجع البوابة الآمنة للتفاصيل."
         _send_sms(phone, text)

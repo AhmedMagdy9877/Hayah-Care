@@ -1,5 +1,32 @@
 # Open, configure, and share the website
 
+## Current patient-care extension — 20 December 2026
+
+Work only from `C:\Users\TEBA\Downloads\NursingZone\HayahCare_phase1\NursingAPI`. Start one server, which serves the website, administration dashboard and care portal together:
+
+```powershell
+Set-Location "C:\Users\TEBA\Downloads\NursingZone\HayahCare_phase1\NursingAPI"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/`, `http://127.0.0.1:8000/admin.html`, and `http://127.0.0.1:8000/care.html`. Administration signs in through the existing admin page, then selects **ملفات المرضى** and **المتابعة بحساب الإدارة**. Nurse/family/doctor/therapist accounts sign in through the care portal. Only administration creates these accounts and grants patient access. One active designated family member is allowed, with documented consent; revocation takes effect immediately. Keep generated credentials in the ignored private `var` directory, not in frontend files or Git. Local `.local` email identifiers are login names, not newly created email inboxes.
+
+The version verified on 20 December 2026 uses the authorized `hayah_phase1_dev` database. The private login and backup-password file is `var/care-credentials-20261220T125746.env`; administration uses `admin@hayah-care.local` and the nurse uses `nurse@hayah-care.local`. Read passwords locally from that ignored file, not from synthetic test accounts. The nurse currently has no patient grants. The pre-migration encrypted archive is `var/before-patient-care-20261220T125746.hayah`. The original `.env` was not changed.
+
+Do not start a second server on port 8000 if a preview is already running. A synthetic preview and the real development database are separate; credentials created for one do not log into the other. The current report identifies which server/database was actually verified.
+
+For a free synthetic preview, the repository includes `render.yaml`. Supply separate hosted PostgreSQL/Redis URLs, a public HTTPS CORS origin, and a new production secret. Run reviewed migrations with the migration-owner connection before starting the API. Do not expose local PostgreSQL/Redis ports. The unified server avoids a separate frontend API-origin configuration.
+
+**Free-hosting limitation:** Render free services lose local uploads on restart/redeploy and spin down after inactivity; free PostgreSQL expires after 30 days. Do not use this setup for real patient documents or dependable reminders. Production requires persistent private document storage, reliable background processing, backups, and an approved retention policy. No provider deployment is claimed merely because this configuration exists.
+
+Cloudflare's static frontend must point to an actual public HTTPS API or proxy `/api` to that API; it must never point to a visitor's `127.0.0.1`. Cloudflare Python Workers support FastAPI, but their package runtime differs from CPython; this app's binary database/image/encryption packages, private filesystem and ongoing worker have not been ported or verified there. Publishing only the static frontend is not a backend deployment.
+
+SMS credentials are absent until supplied privately for Twilio or an approved gateway webhook. WhatsApp requires an official approved non-sensitive content template and provider credentials. No clinical details should be placed in that template. Do not use an unofficial WhatsApp session/bot. Optional visit-reminder timing remains unset until approved/configured. Check the care portal's administration notification status before expecting external messages.
+
+References: [Render free-service limits](https://render.com/docs/free), [Cloudflare Python Workers](https://developers.cloudflare.com/workers/languages/python/), [supported Python package formats](https://developers.cloudflare.com/workers/languages/python/packages).
+
+The instructions below are retained as historical guidance for the older standalone frontend.
+
 This guide is for Windows PowerShell and the `NursingAPI` folder. The website and dashboard are separate pages in the same frontend. The database and Redis URLs belong in `NursingAPI/.env` locally or in the backend host's secret settings after deployment. Do not paste credentials into chat, screenshots, frontend files, Git, or the client preview.
 
 ## Open it on this computer

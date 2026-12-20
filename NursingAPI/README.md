@@ -2,6 +2,26 @@
 
 Arabic home-care service website, FastAPI backend and administration dashboard. The project uses PostgreSQL, Redis and Alembic. The folder remains named NursingAPI for compatibility with existing commands.
 
+## Patient-care extension — 20 December 2026
+
+The client-approved extension adds administration-created patient/family, nurse, doctor and physiotherapy accounts; configurable patient access and consent; authorized diagnoses/treatments; immutable nursing-report corrections; 24-hour monitoring/fluid summaries; 12-hour nursing shifts and attendance; service requests; approved private documents; audit logs; and persistent notification records. No AI or automated diagnoses are included.
+
+The API now serves the frontend itself. From this exact working directory:
+
+```powershell
+Set-Location "C:\Users\TEBA\Downloads\NursingZone\HayahCare_phase1\NursingAPI"
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/`, `http://127.0.0.1:8000/admin.html`, or `http://127.0.0.1:8000/care.html`. Keep the existing `.env` private and unchanged. Migrate only a reviewed, backed-up database; never run pytest against `hayah_phase1_dev` or `Nursing_Zone`.
+
+SMS remains opt-in through Twilio or a configured webhook. WhatsApp requires an official approved Twilio content template and credentials. The in-process delivery worker stores acceptance/unknown/revocation status, never includes clinical details, and does not automatically retry uncertain sends. Provider acceptance is not proof of delivery. Visit-reminder lead time is unset until configured; clinical intervals/thresholds and the daily fluid-period start require medical authorization. Uploads must use persistent private storage in a real deployment.
+
+`python -m scripts.care_backup backup <new-archive.hayah>` creates a password-encrypted PostgreSQL/document archive. Supply the encryption password privately via a prompt or `CARE_BACKUP_PASSWORD`. Add `--container hayah-phase1-pg` for the local Docker database. Restore is deliberately restricted to a separate empty database whose name contains `test`; it never overwrites existing tables. Preserve the encryption password separately from the archive.
+
+See the current dated section of [REPORT.md](REPORT.md) and [HOW_TO_OPEN_AND_DEPLOY.md](HOW_TO_OPEN_AND_DEPLOY.md) for verification and delivery limitations. The Phase 1 notes below are historical and do not describe the new extension.
+
 ## Phase 1
 
 - Service categories, area-specific prices, transport fees and address details.

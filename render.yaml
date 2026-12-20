@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: hayah-care-preview
+    runtime: python
+    plan: free
+    rootDir: NursingAPI
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: APP_TIMEZONE
+        value: Africa/Cairo
+      - key: CARE_NOTIFICATION_WORKER_ENABLED
+        value: true

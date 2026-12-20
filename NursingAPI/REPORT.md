@@ -1,4 +1,66 @@
-# Nursing Zone implementation report
+# Hayah Care implementation report
+
+## Patient-care extension — 20 December 2026
+
+### Scope delivered
+
+Work was performed in `C:\Users\TEBA\Downloads\NursingZone\HayahCare_phase1\NursingAPI`, in the existing Hayah-Care repository. The older standalone project was not used. The client’s written answers govern this extension. No AI assistant, automated diagnosis, payment collection, or invented clinical thresholds were added.
+
+- Added administration-created patient/family, nurse, doctor and physiotherapist accounts, password changes/recovery, suspension and immediate care-session invalidation.
+- Added assigned-patient access with explicit revocable permissions, documented consent and one active designated family member. Family lists disclose minimal patient identifiers; internal administration notes and raw measurement histories are hidden.
+- Added authorized diagnoses and treatment orders, prescribed dose schedules and manual administration statuses. Original reports/administrations remain preserved when corrected, with a required reason, actor and audit history. Family medication lists contain prescriptions current on the configured local date, not expired/future orders.
+- Added daily nursing reports, end-shift handovers, vitals, pain/observations, hourly intake/output, 24-hour averages and fluid summaries, history/search and graphs. Clinical intervals/thresholds and the fluid-period start remain unset until an authorized care plan specifies them; an explicit reporting start can be supplied instead.
+- Added 12-hour nursing rosters, overlap checks and attendance/departure. Administration can cancel an existing shift after the nurse’s access is revoked without granting access again.
+- Added doctor, VAC, feeding-tube, allergy, physiotherapy, radiology, laboratory and home-visit requests; assignment/confirmation/status workflows; assigned-therapist progress; and private PDF/image results with administration approval before family visibility.
+- Added audit records, persistent in-system notifications, delivery status visibility, and automatic configured SMS/official WhatsApp submission. Ordinary SMS wording is generic and excludes clinical details. Permission is rechecked before submission; uncertain sends are not automatically retried. Provider acceptance is not proof of delivery. Upcoming-visit lead time is unset until configured.
+- Added a responsive Arabic/English care portal, existing-admin-session access, administration overview/account/permission controls, report approval, monitoring graphs, request forms and private downloads. Existing public/admin pages remain available. Some audit/record labels still fall back to English; this is not a claim of complete bilingual coverage across the old website.
+- Unified the website, administration and care portal under FastAPI. Hosted frontend configuration no longer points to a visitor’s loopback address. Added an encrypted database/document backup utility and a free Render configuration for synthetic previews only.
+
+### Database, backups and private accounts
+
+The user-authorized `hayah_phase1_dev` database on `127.0.0.1:5439` was backed up before applying additive revision `e5a8c1f64350`, following `d4f7b0e53240`. It adds ten care tables; older migrations were not changed. A before/after comparison verified that every pre-existing application row was unchanged; only Alembic’s migration-version record advanced. The older `Nursing_Zone` database was not touched. No pytest, test seed, TRUNCATE or Redis flush was run against the development database.
+
+- Encrypted pre-migration archive: `var/before-patient-care-20261220T125746.hayah`.
+- Private environment-style credentials: `var/care-credentials-20261220T125746.env`. This contains the backup password and the newly created administration/nurse login values; it is intentionally excluded from Git and delivery archives. The original `.env` was not edited.
+- Administration login identifier: `admin@hayah-care.local`; nurse identifier: `nurse@hayah-care.local`. These are local login identifiers, not newly provisioned email inboxes. Passwords were not printed or placed in frontend source. No real patient was created or assigned to the nurse.
+- The development admin and nurse logins were verified through the running API, including care-role isolation and the nurse’s empty assigned-patient list.
+
+Keep the encryption password separately from the archive. Restore remains restricted to a separate empty database whose name contains `test`; the utility never overwrites existing tables. This is an encrypted backup mechanism, not a configured backup schedule, retention policy or production disaster-recovery service.
+
+### Verification actually performed
+
+The full suite ran in a separate `hayah_care_test_*` PostgreSQL database with authenticated Redis DB 15 and external messaging disabled. Both test safety guards remain in place.
+
+```text
+77 passed, 1 warning in 55.84s
+StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.
+```
+
+Coverage includes old application regressions; account/token separation; consent, permissions and revocation; family projections; immutable corrections/approvals/audit; authorized monitoring and half-open fluid periods; medication dates/times/statuses/snapshots; roster conflicts/attendance/revoked-nurse cancellation; service-specific inputs; appointment/physiotherapy progress; private uploads/downloads; notification privacy, idempotency, revocation and uncertain-send behavior; configured reminders; and encrypted archive integrity.
+
+Additional verified checks:
+
+- Upgrade/downgrade/upgrade of the care revision on the disposable database preserved every existing non-care row; Alembic check reported no new upgrade operations.
+- Encrypted backup/restore into a fresh empty test database preserved every database row and every byte of the synthetic PDF/JPEG documents. Restoration uses the existing public schema in one transaction, avoiding a duplicate-schema failure.
+- JavaScript syntax checks passed for all frontend scripts using the installed Qoder Electron Node runtime.
+- The current development server returned HTTP 200 for `/`, `/admin.html` and `/care.html`; `/health` returned `status=ok`, `database=true`, `redis=true`.
+- Care login markup and script loading were inspected in Qoder’s Browser. Its surface remained hidden; native interactions did not produce the expected UI changes. Interactive login/dashboard golden paths, mobile visual review and screenshots are therefore **NOT VERIFIED**. API tests and syntax checks do not replace these browser checks.
+
+### Open the verified local version
+
+One server now serves the actual development database at `http://127.0.0.1:8000/`. Administration uses `http://127.0.0.1:8000/admin.html`, then **ملفات المرضى**; the nurse uses `http://127.0.0.1:8000/care.html`. Use the private file above for passwords, not the isolated synthetic preview accounts. The nurse has no patients until administration grants authorized access. Follow `HOW_TO_OPEN_AND_DEPLOY.md` to restart the server if necessary; do not start a second server on port 8000.
+
+### External delivery and production limitations
+
+The development notification status verified `worker_enabled=true`, `sms_configured=false`, `whatsapp_configured=false`, `visit_reminder_minutes=null`. Automatic processing is implemented, but no real SMS/WhatsApp submission or delivery is claimed. Supply gateway/Twilio credentials privately and obtain an approved official non-sensitive WhatsApp content template. Do not use an unofficial WhatsApp bot/session.
+
+The repository’s `render.yaml` is configuration, not a completed deployment. Cloudflare authentication/deployment access and hosted PostgreSQL/Redis/secrets were not available to this session. No new public backend URL, Cloudflare redeployment or hosting success is claimed. A static Cloudflare site still needs a real public HTTPS API or `/api` proxy; changing its API origin alone does not host the backend.
+
+Render free hosting is appropriate only for synthetic review: services sleep, local uploads disappear on restart/redeploy, and free PostgreSQL expires after thirty days. Real patient care needs persistent private document storage, reliable background processing, backups, monitoring, reviewed migration-owner/runtime roles, and an approved retention/privacy policy. The unchanged CPython app’s binary packages, filesystem and ongoing worker have not been ported or verified on Cloudflare Python Workers.
+
+PDF upload checks cover size and file signature, not comprehensive malware scanning. Private downloads use attachment/no-store/nosniff/sandbox protections; production still needs document-security review. DST-sensitive dosing decisions, legal retention, organization branches and further clinical/business rules were not invented. Existing SMTP/Telegram request messages were not included in the new ordinary SMS/WhatsApp privacy review.
+
+The historical report below describes earlier work and is not current evidence for this extension.
 
 ## Phase 0 — Baseline
 

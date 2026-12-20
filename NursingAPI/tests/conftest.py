@@ -26,6 +26,8 @@ from scripts.seed import seed
 # SAFETY: this suite TRUNCATEs every table and FLUSHes Redis.
 if "test" not in (make_url(settings.DATABASE_URL).database or ""):
     pytest.exit("Refusing to run: DATABASE_URL must point to a *test* database", 2)
+if redis_client.connection_pool.connection_kwargs.get("db") != 15:
+    pytest.exit("Refusing to run: REDIS_URL must point to Redis DB 15", 2)
 
 PASSWORD = "secret-pass-123"
 
@@ -42,7 +44,8 @@ def clean():
         conn.execute(text(
             "TRUNCATE request_status_history, service_requests, customers, "
             "service_prices, services, areas, trust_items, process_steps, "
-            "site_settings, admin_users, service_categories, staff_members RESTART IDENTITY CASCADE"
+            "site_settings, admin_users, service_categories, staff_members, "
+            "care_patients, care_accounts RESTART IDENTITY CASCADE"
         ))
     redis_client.flushdb()
     yield
