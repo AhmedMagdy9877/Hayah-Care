@@ -5,28 +5,167 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#1b3b66">
-  <title>حياة كير — رعاية المرضى</title>
-  <link rel="icon" href="favicon.png">
-  <link rel="stylesheet" href="care.css?v=5">
+  <meta name="theme-color" content="#123246">
+  <title>حياة كير — بوابة الرعاية والمتابعة</title>
+  <link rel="icon" href="favicon.png?v=3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="care.css?v=6">
 </head>
 <body>
 <header class="app-header">
-  <a class="brand" href="index.html"><img src="logo-mark.png" alt="" width="42" height="42"><span>حياة كير <small>HAYAH CARE</small></span></a>
-  <span class="header-caption" data-label="secure_workspace">رعاية واضحة. متابعة متصلة.</span>
-  <div class="header-actions"><button id="language" type="button">English</button><a href="index.html" data-label="public_site">الموقع الرئيسي</a><button id="logout" type="button" hidden data-label="logout">خروج</button></div>
+  <a class="brand" href="index.html">
+    <img src="logo-mark.png?v=3" alt="حياة كير" width="42" height="42">
+    <span>حياة كير <small>HAYAH CARE</small></span>
+  </a>
+  <span class="header-caption" data-label="secure_workspace">رعاية واضحة · متابعة متصلة</span>
+  <div class="header-actions">
+    <button id="language" class="chip-btn" type="button">English</button>
+    <a class="chip-link" href="index.html" data-label="public_site">الموقع الرئيسي</a>
+    <button id="logout" class="chip-btn danger-ghost" type="button" hidden data-label="logout">خروج</button>
+  </div>
 </header>
+
 <main>
   <section id="login" class="login-layout">
-    <div class="login-intro"><span class="eyebrow">HAYAH CARE</span><h1 data-label="login_heading">كل تفاصيل الرعاية، في مكان واحد.</h1><p data-label="login_intro">ملف المريض، العلاجات، شيت التمريض والمتابعة اليومية — لكل شخص واجهته وصلاحياته.</p><div class="login-features"><div><span class="feature-number">01</span><strong data-label="admin_dashboard">إدارة رعاية المرضى</strong><p data-label="admin_login_help">ملفات المرضى، التمريض، العلاجات والتقارير.</p></div><div><span class="feature-number">02</span><strong data-label="nurse_dashboard">واجهة التمريض</strong><p data-label="nurse_login_help">وردية واضحة. جرعات مسجلة. تسليم موثّق.</p></div><div><span class="feature-number">03</span><strong data-label="family_dashboard">واجهة المريض والأسرة</strong><p data-label="family_login_help">الاطمئنان على الرعاية والتمريض والمتابعة المعتمدة.</p></div></div></div>
-    <div class="login card"><p class="eyebrow" data-label="private_access">دخول خاص وآمن</p><h2 id="login-title" data-label="portal">بوابة الرعاية</h2><p id="login-description" class="muted" data-label="admin_created">الحسابات تنشئها الإدارة فقط. لاستعادة الحساب تواصل مع الإدارة.</p><nav class="entry-options" aria-label="Login interface"><a data-login-mode="admin" href="care.html?view=admin" data-label="administration">الإدارة</a><a data-login-mode="nurse" href="care.html?view=nurse" data-label="nurse">التمريض</a><a data-login-mode="family" href="care.html?view=family" data-label="patient_family">المريض / الأسرة</a></nav><p id="login-message" role="alert" aria-live="polite"></p><form id="login-form"><label><span data-label="email">البريد الإلكتروني</span><input name="username" type="email" autocomplete="username" placeholder="name@example.com" required></label><label><span data-label="password">كلمة المرور</span><input name="password" type="password" autocomplete="current-password" required></label><button class="primary" data-label="login" type="submit">دخول</button></form><button id="admin-session" type="button" hidden data-label="continue_admin">المتابعة بحساب الإدارة</button><p class="login-privacy" data-label="privacy_note">المعلومات الطبية خاصة. يظهر لك فقط ما تسمح به صلاحيات حسابك.</p></div>
+    <div class="login-intro">
+      <span class="eyebrow">HAYAH CARE · EMR</span>
+      <h1 data-label="login_heading">كل تفاصيل الرعاية، في مكان واحد.</h1>
+      <p data-label="login_intro">قائمة المرضى، العلامات الحيوية، جدول الأدوية eMAR، خريطة السوائل، وتسليم الوردية — لكل دور واجهته وصلاحياته.</p>
+      <div class="login-features">
+        <div>
+          <span class="feature-number">01</span>
+          <strong data-label="admin_dashboard">إدارة رعاية المرضى</strong>
+          <p data-label="admin_login_help">قائمة المرضى، التشخيص المعتمد، الحسابات، العلاجات والتقارير.</p>
+        </div>
+        <div>
+          <span class="feature-number">02</span>
+          <strong data-label="nurse_dashboard">واجهة التمريض</strong>
+          <p data-label="nurse_login_help">علامات حيوية، سجل أدوية eMAR، خريطة سوائل كل ساعة وتسليم وردية.</p>
+        </div>
+        <div>
+          <span class="feature-number">03</span>
+          <strong data-label="family_dashboard">واجهة المريض والأسرة</strong>
+          <p data-label="family_login_help">الاطمئنان على جدول التمريض، المتوسطات اليومية والتقارير المعتمدة.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="login card">
+      <img class="login-logo" src="logo-mark.png?v=3" alt="حياة كير" width="64" height="64">
+      <p class="eyebrow" data-label="private_access">دخول خاص وآمن</p>
+      <h2 id="login-title" data-label="portal">بوابة الرعاية</h2>
+      <p id="login-description" class="muted" data-label="admin_created">الحسابات تنشئها الإدارة فقط. لاستعادة الحساب تواصل مع الإدارة.</p>
+      <nav class="entry-options" aria-label="Login interface">
+        <a data-login-mode="admin" href="care.html?view=admin" data-label="administration">الإدارة</a>
+        <a data-login-mode="nurse" href="care.html?view=nurse" data-label="nurse">التمريض</a>
+        <a data-login-mode="family" href="care.html?view=family" data-label="patient_family">المريض / الأسرة</a>
+      </nav>
+      <p id="login-message" role="alert" aria-live="polite"></p>
+      <form id="login-form">
+        <label><span data-label="email">البريد الإلكتروني</span><input name="username" type="email" autocomplete="username" placeholder="name@example.com" required></label>
+        <label><span data-label="password">كلمة المرور</span><input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary wide-btn" data-label="login" type="submit">دخول</button>
+      </form>
+      <button id="admin-session" class="wide-btn" type="button" hidden data-label="continue_admin">المتابعة بحساب الإدارة</button>
+      <p class="login-privacy" data-label="privacy_note">المعلومات الطبية خاصة. يظهر لك فقط ما تسمح به صلاحيات حسابك.</p>
+    </div>
   </section>
+
   <section id="workspace" class="workspace-frame" hidden>
-    <aside class="workspace-rail" id="workspace-rail"><p class="rail-label" id="role"></p><nav class="workspace-nav" aria-label="Workspace"><button id="home" type="button" data-label="dashboard">الرئيسية</button><button id="add-patient" type="button" data-label="add_patient" hidden>إضافة مريض</button><button id="accounts" type="button" data-label="accounts" hidden>الحسابات والصلاحيات</button><a id="legacy-admin" href="admin.html" data-label="service_admin" hidden>طلبات الموقع والخدمات</a></nav><div class="patient-sidebar"><div class="section-heading"><h2 data-label="patients">المرضى</h2><span class="badge" id="patient-count">0</span></div><form id="search-form"><label class="visually-hidden" for="search" data-label="search">بحث</label><input id="search" type="search" maxlength="100" placeholder="البحث بالاسم"><button type="submit" data-label="search">بحث</button></form><div id="patient-list"></div></div><nav id="patient-navigation" class="patient-navigation" aria-label="Patient record" hidden></nav><div class="rail-footer"><button id="sms-settings" type="button" data-label="sms_settings" hidden>إعداد SMS</button><button id="password-change" type="button" data-label="change_password">تغيير كلمة المرور</button><p data-label="private_records">سجلات خاصة · وصول حسب الصلاحية</p></div></aside>
-    <div class="workspace-main"><div class="workspace-heading"><div><p class="eyebrow" id="workspace-breadcrumb" data-label="care_workspace">رعاية المرضى</p><h1 id="workspace-title">بوابة الرعاية</h1><p id="workspace-subtitle" class="muted"></p></div><div class="workspace-tools"><div class="actor"><span id="actor-avatar" class="avatar"></span><div><strong id="actor-name"></strong><small id="workspace-date"></small></div></div><button id="notification-toggle" type="button"><span data-label="notifications">الإشعارات</span> <span id="notification-count">0</span></button><button id="refresh" type="button" data-label="refresh">تحديث</button></div></div><p id="message" role="status" aria-live="polite"></p><section class="card notification-panel" id="notifications" hidden><div class="section-heading"><h2 data-label="notifications">الإشعارات</h2><button id="close-notifications" type="button" data-label="close">إغلاق</button></div><div id="notification-list"></div></section><div id="patient-banner" hidden></div><section id="content" class="content" aria-live="polite"></section></div>
+    <aside class="workspace-rail" id="workspace-rail">
+      <div class="rail-brand">
+        <p class="rail-label" id="role"></p>
+      </div>
+      <nav class="workspace-nav" aria-label="Workspace">
+        <button id="home" type="button" data-label="dashboard">الرئيسية</button>
+        <button id="add-patient" type="button" data-label="add_patient" hidden>إضافة مريض</button>
+        <button id="accounts" type="button" data-label="accounts" hidden>الحسابات والصلاحيات</button>
+        <a id="legacy-admin" href="admin.html" data-label="service_admin" hidden>طلبات الموقع والخدمات</a>
+      </nav>
+
+      <div id="patient-file-nav" class="patient-file-nav" hidden>
+        <div class="rail-section-title" data-label="medical_file">ملف المريض التمريضي</div>
+        <nav id="patient-navigation" class="patient-navigation" aria-label="Patient record"></nav>
+      </div>
+
+      <div class="patient-sidebar" id="patient-sidebar">
+        <div class="section-heading">
+          <h2 data-label="patients">المرضى</h2>
+          <span class="badge" id="patient-count">0</span>
+        </div>
+        <form id="search-form">
+          <label class="visually-hidden" for="search" data-label="search">بحث</label>
+          <input id="search" type="search" maxlength="100" placeholder="البحث بالاسم">
+          <button type="submit" data-label="search">بحث</button>
+        </form>
+        <div id="patient-list"></div>
+      </div>
+
+      <div class="rail-footer">
+        <button id="sms-settings" type="button" data-label="sms_settings" hidden>إعداد SMS</button>
+        <button id="password-change" type="button" data-label="change_password">تغيير كلمة المرور</button>
+        <p data-label="private_records">سجلات خاصة · وصول حسب الصلاحية</p>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <div class="workspace-heading">
+        <div>
+          <p class="eyebrow" id="workspace-breadcrumb" data-label="care_workspace">رعاية المرضى</p>
+          <h1 id="workspace-title">بوابة الرعاية</h1>
+          <p id="workspace-subtitle" class="muted"></p>
+        </div>
+        <div class="workspace-tools">
+          <div class="actor">
+            <span id="actor-avatar" class="avatar"></span>
+            <div><strong id="actor-name"></strong><small id="workspace-date"></small></div>
+          </div>
+          <button id="notification-toggle" class="notif-btn" type="button">
+            <span data-label="notifications">الإشعارات</span>
+            <span id="notification-count">0</span>
+          </button>
+          <button id="refresh" type="button" data-label="refresh">تحديث</button>
+        </div>
+      </div>
+
+      <p id="message" role="status" aria-live="polite"></p>
+
+      <section class="card notification-panel" id="notifications" hidden>
+        <div class="section-heading">
+          <h2 data-label="notifications">الإشعارات</h2>
+          <button id="close-notifications" type="button" data-label="close">إغلاق</button>
+        </div>
+        <div id="notification-list"></div>
+      </section>
+
+      <div id="patient-banner" hidden></div>
+      <section id="content" class="content" aria-live="polite"></section>
+    </div>
   </section>
 </main>
-<dialog id="editor" aria-labelledby="editor-title"><form id="editor-form"><div class="dialog-heading"><div><p class="eyebrow" id="editor-context"></p><h2 id="editor-title"></h2></div><button id="close-editor" type="button" aria-label="Close">×</button></div><div id="editor-fields" class="form-grid"></div><p id="editor-error" role="alert"></p><div class="dialog-actions"><button id="cancel-editor" type="button" data-label="cancel">إلغاء</button><button class="primary" type="submit" data-label="save">حفظ</button></div></form></dialog>
-<script src="config.js"></script><script src="cairo-time.js"></script><script src="care.js?v=5"></script>
+
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="editor-form">
+    <div class="dialog-heading">
+      <div>
+        <p class="eyebrow" id="editor-context"></p>
+        <h2 id="editor-title"></h2>
+      </div>
+      <button id="close-editor" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="editor-fields" class="form-grid"></div>
+    <p id="editor-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button id="cancel-editor" type="button" data-label="cancel">إلغاء</button>
+      <button class="primary" type="submit" data-label="save">حفظ</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="cairo-time.js"></script>
+<script src="care.js?v=6"></script>
 </body>
 </html>
