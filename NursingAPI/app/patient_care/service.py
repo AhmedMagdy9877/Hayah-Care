@@ -118,7 +118,10 @@ def list_patients(db, actor, search=''):
     for row in rows:
         audit(db, actor, 'read_patient_list', str(row.id), row.id)
     commit(db)
-    return [serialize(row, ['id', 'full_name', 'age']) for row in rows]
+    fields = ['id', 'full_name', 'age']
+    if actor['role'] == 'admin':
+        fields += ['current_condition', 'diagnosis', 'diagnosis_approved_by', 'diagnosis_approved_at']
+    return [serialize(row, fields) for row in rows]
 
 
 def patient_detail(db, actor, patient_id):

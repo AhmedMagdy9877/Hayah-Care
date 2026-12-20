@@ -62,6 +62,38 @@ def test_admin_created_accounts_and_token_separation(client, owner_headers, care
     assert all('password_hash' not in row and 'token_version' not in row for row in account_rows)
 
 
+def test_patient_list_clinical_columns_are_admin_only(client, owner_headers, care):
+    pid, nurse, nh, family, fh = care
+    diagnosis = client.put(f'/api/v1/care/patients/{pid}/diagnosis', headers=owner_headers, json={'diagnosis': 'Approved test diagnosis', 'approved_by': 'Test doctor', 'approved_at': NOW.isoformat(), 'reason': 'Authorized test order'})
+    assert diagnosis.status_code == 200, diagnosis.text
+    rows = client.get('/api/v1/care/patients', headers=owner_headers).json()
+    assert rows[0]['diagnosis'] == 'Approved test diagnosis'
+    assert rows[0]['diagnosis_approved_by'] == 'Test doctor'
+    assert 'current_condition' in rows[0] and 'diagnosis_approved_at' in rows[0]
+    dashboard = client.get('/api/v1/care/dashboard', headers=owner_headers).json()
+    assert dashboard['patients'][0]['diagnosis'] == 'Approved test diagnosis'
+    for headers in (nh, fh):
+        listed = client.get('/api/v1/care/patients', headers=headers).json()
+        assert set(listed[0]) == {'id', 'full_name', 'age'}
+        dashboard = client.get('/api/v1/care/dashboard', headers=headers).json()
+        assert set(dashboard['patients'][0]) == {'id', 'full_name', 'age'}
+
+
+@pytest.mark.parametrize('service', ['iron_infusion', 'random_glucose'])
+def test_named_home_services_preserve_request_details(client, owner_headers, care, service):
+    pid, nurse, nh, family, fh = care
+    details = {'home_service': service, 'reason': 'Requested test service', 'location': 'Test location', 'contact': 'Test contact', 'preferred_at': NOW.isoformat(), 'emergency_acknowledged': True}
+    response = client.post(f'/api/v1/care/patients/{pid}/appointments', headers=fh, json={'kind': 'home_visit', 'details': details})
+    assert response.status_code == 201, response.text
+    assert response.json()['kind'] == 'home_visit'
+    assert response.json()['details']['home_service'] == service
+    for headers in (fh, owner_headers):
+        rows = client.get(f'/api/v1/care/patients/{pid}/appointments', headers=headers).json()
+        assert rows[0]['details']['home_service'] == service
+    assert client.post(f'/api/v1/care/patients/{pid}/appointments', headers=fh, json={'kind': 'doctor', 'details': details}).status_code == 422
+    assert client.post(f'/api/v1/care/patients/{pid}/appointments', headers=fh, json={'kind': 'home_visit', 'details': {**details, 'home_service': 'unapproved_service'}}).status_code == 422
+
+
 def test_consent_designated_family_and_immediate_revocation(client, owner_headers, care):
     pid, nurse, nh, family, fh = care
     another, ah = create_account(client, owner_headers, 'family', 'another@example.test')

@@ -279,6 +279,7 @@ class Attendance(Input):
 
 
 class AppointmentDetails(Input):
+    home_service: Literal['iron_infusion', 'random_glucose'] | None = None
     patient_identification: Short | None = None
     reason: Short
     complaint: Note = ''
@@ -321,6 +322,8 @@ class AppointmentCreate(Input):
 
     @model_validator(mode='after')
     def required_fields(self):
+        if self.details.home_service is not None and self.kind != 'home_visit':
+            raise ValueError('Home services require a home visit request')
         fields = {'vac': ['wound_location', 'wound_type', 'existing_vac'], 'feeding_tube': ['tube_type', 'tube_existing'], 'allergy': ['allergy_test_type', 'suspected_allergen'], 'radiology': ['examination_name'], 'laboratory': ['examination_name']}
         for field in fields.get(self.kind, []):
             if getattr(self.details, field) is None:
