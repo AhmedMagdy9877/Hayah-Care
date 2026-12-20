@@ -61,3 +61,30 @@ Project: `C:\Users\TEBA\Downloads\NursingZone\HayahCare_phase1\NursingAPI`
 1. **Automatic SMS / WhatsApp:** The backend notification worker (`CARE_NOTIFICATION_WORKER_ENABLED=true`) and `/api/v1/care/notification-settings` are implemented, **but** `SMS_PROVIDER` is currently blank (`TWILIO_SET=False`, `WEBHOOK_SET=False`). Real automatic SMS requires adding a funded **Twilio** or **Egyptian SMS gateway (SMSMisr / VictoryLink)** account credentials in `.env` or via the Owner **إعداد SMS** screen inside `care.html?view=admin`.
 2. **Backend Hosting & Cloudflare:** No cloud deployment CLI is installed or authenticated here, and `render.yaml` is already prepared at the repo root for free-tier testing (note: Render free plan sleeps when idle and requires external managed PostgreSQL & Redis + HTTPS `CORS_ORIGINS` + `ENVIRONMENT=production`).
 3. **Security Hygiene Reminder:** A PostgreSQL password was shown in one of the forwarded screenshots. Rotate that password before any public production deployment, and never commit `.env` or `var/` credentials to GitHub.
+
+---
+
+## 5. Honest Audit & Role-Separation Fix (2026-12-20)
+
+After reviewing the user's feedback (*"ازاي الـ dashboard المريض زي الـ dashboard الممرض؟"*), the previous build **did** share the exact same EMR sidebar shell across all 3 roles. That was fixed and verified end-to-end with real logins:
+
+### A. Truly Separate Experiences for Admin vs Nurse vs Family
+- **Admin (`?view=admin`, `body.admin-mode`):** Dark navy banner, full 10-item EMR sidebar (including `#10 سجل المراجعة`), Patient List KPIs & approved diagnosis column, account creation, access/consent assignment, treatment authoring, roster scheduling, report approval, and SMS setup.
+- **Nurse (`?view=nurse`, `body.nurse-mode`):** Teal banner, direct entry into the assigned patient's medical file, **shift attendance strip** (`تسجيل الحضور` / `تسجيل المغادرة`), 9-item clinical sidebar (no Audit tab, no `internal_notes`), **inline vitals form**, **eMAR** with search bar & status filter pills (`كل الجرعات`, `معلق`, `تم الإعطاء`, `متأخر`, `لم يُعطَ`), and 24-hour **Input / Output** fluid chart.
+- **Family / Patient (`?view=family`, `body.family-mode`):** **No EMR sidebar** (`workspace-rail` hidden). Calm warm-green horizontal top navigation (`الرئيسية`, `جدول التمريض`, `الأدوية الحالية`, `المتابعة اليومية`, `التقارير المعتمدة`, `طلب خدمة / زيارة`, `التحاليل والملفات`), greeting banner, today/tomorrow nurses card, fluid summary card, average vitals, **read-only medication cards** (no Done/Correct buttons), and **approved reports only** (`التقارير المعتمدة`, unapproved shift handovers hidden).
+
+### B. Real Bugs Caught & Fixed During Live Browser E2E Test
+1. **Duplicate/confusing family reports header** (caught from live screenshot): changed from `شيت التمريض` + nurse submission notice to `التقارير المعتمدة` + `تقارير معتمدة فقط، بحسب صلاحياتك.`.
+2. **Admin form hint leaking to Family medications card:** changed `مواعيد الجرعات (مفصولة بفواصل):` to `مواعيد الجرعات:`.
+3. **Top-left user-chip date clipping (`.actor`):** increased pill min-height and line-height so the Cairo date renders cleanly.
+4. **Narrow-width (`<=900px`) sidebar horizontal clip:** added `white-space: nowrap` and extra padding on stacked horizontal nav items.
+
+### C. Live Demo Data Seeded in `hayah_phase1_dev` (for Testing)
+- Patient `#1`: `خالد كامل عيد (تجريبي)` with approved diagnosis, monitoring thresholds, 2 shifts (today & tomorrow), 2 treatments (1 dose marked `Done`, 2 `Pending`), 2 vitals readings (`122/78` normal, `148/88` triggers red out-of-range alert), 3 fluid entries (`750 mL` in / `600 mL` out / `+150 mL` net), 1 approved daily report (visible to family), and 1 pending handover (hidden from family).
+- Demo Nurse: `demo.nurse@hayahcare.local`
+- Demo Family: `demo.family@hayahcare.local`
+
+### D. Honest Comparison — What Is Intentionally Different / Still Needs External Input
+- **MedScope-specific hospital ICU features NOT copied:** `NEWS2` automated deterioration score, arterial line / MAP, CPR decision (`قرار الإنعاش`), and blood transfusion (`نقل الدم`) are hospital-ICU features that the client never asked for in Hayah Care home nursing — omitting them avoids inventing unapproved clinical features.
+- **Items requiring external accounts / credentials before production:** Real automatic SMS/WhatsApp (`SMS_PROVIDER` is blank locally), production HTTPS hosting & managed PostgreSQL/Redis, and rotating the PostgreSQL password that appeared in an earlier screenshot.
+- **Video file note:** `WhatsApp_Video_2026-12-20_at_11.24.36_AM.mp4` cannot be decoded directly by this model, so verification used the uploaded screenshots and the provided transcripts.

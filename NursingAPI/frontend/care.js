@@ -93,6 +93,8 @@
   const permissionFor = tab => ["vitals", "fluids"].includes(tab) ? "monitoring" : tab;
   function signOut() {
     if (isAdmin()) sessionStorage.removeItem("hayah_admin_token");
+    document.body.classList.remove("family-mode", "nurse-mode", "admin-mode");
+    const fnav = $("family-nav"); if (fnav) { fnav.hidden = true; fnav.replaceChildren(); }
     token = null; actor = null; patientId = null; permissions = []; patients = []; accountRows = []; view = "dashboard";
     sessionStorage.removeItem(key); $("workspace").hidden = true; $("login").hidden = false; $("logout").hidden = true;
     $("admin-session").hidden = !sessionStorage.getItem("hayah_admin_token"); $("content").replaceChildren(); $("patient-list").replaceChildren(); $("notification-list").replaceChildren(); $("actor-name").textContent = ""; $("notifications").hidden = true; const pfn = $("patient-file-nav"); if (pfn) pfn.hidden = true; $("patient-navigation").replaceChildren(); $("patient-banner").replaceChildren(); $("login-message").textContent = ""; $("search").value = ""; periodStarts.clear(); doseStarts.clear();
@@ -100,6 +102,9 @@
   }
   async function start() {
     actor = await api("/me"); $("login").hidden = true; $("workspace").hidden = false; $("logout").hidden = false; $("login-message").textContent = ""; $("message").textContent = "";
+    document.body.classList.toggle("family-mode", isFamily());
+    document.body.classList.toggle("nurse-mode", actor.role === "nurse" || actor.role === "therapist" || actor.role === "doctor");
+    document.body.classList.toggle("admin-mode", isAdmin());
     ["add-patient", "accounts", "sms-settings", "legacy-admin"].forEach(id => { $(id).hidden = !isAdmin(); });
     $("password-change").hidden = isAdmin(); $("role").textContent = t(roleTitle()); $("actor-name").textContent = actor.name; $("actor-avatar").textContent = actor.name.slice(0, 1); $("workspace-date").textContent = new Intl.DateTimeFormat(language === "ar" ? "ar-EG" : "en-GB", {timeZone:"Africa/Cairo",dateStyle:"medium"}).format(new Date());
     await loadPatients(); if (!isAdmin() && patients.length === 1) await selectPatient(patients[0].id); else await renderDashboard(); await notifications(); const requested = new URLSearchParams(location.search).get("service"); if (patientId && permissions.includes("appointments") && (isAdmin() || isFamily()) && kinds.includes(requested)) { await openTab("appointments"); appointmentForm(requested); }
@@ -192,13 +197,130 @@
   function listEmpty(container, rows) { if (!rows.length) container.append(node("p", t("empty"), "empty")); }
   async function openTab(name) { activeTab = name; await render(); }
   async function render() {
-    view = "patient"; const titles = {overview:"patient_overview", treatments:"medication_screen", vitals:isFamily() ? "vital_averages" : "vitals", fluids:"fluids", reports:"reports", roster:"roster", appointments:"appointments", documents:"documents", profile:"profile", audit:"audit"};
+    view = "patient";
+    const fnav = $("family-nav");
+    if (isFamily()) {
+      const fTitles = { overview: "family_tab_home", roster: "family_tab_roster", treatments: "family_tab_meds", vitals: "family_tab_summary", reports: "family_tab_reports", appointments: "family_tab_visits", documents: "family_tab_docs" };
+      page(fTitles[activeTab] || "family_dashboard", "family_login_help", null);
+      $("workspace-breadcrumb").textContent = t("family_dashboard");
+      const content = $("content"); content.replaceChildren(node("p", t("loading")));
+      const p = patients.find(item => item.id === patientId);
+      const banner = node("div", undefined, "patient-banner"), identity = node("div", undefined, "patient-identity"), name = node("div");
+      name.append(node("h2", `${t("family_welcome")} ${p?.full_name || ""}`), node("p", `${t("age")}: ${p?.age ?? "—"} · ${t("family_subtitle")}`));
+      identity.append(node("span", p?.full_name.slice(0, 1) || "♥", "avatar"), name);
+      const bActions = node("div", undefined, "header-actions");
+      if (patients.length > 1) bActions.append(action("back_to_patients", () => renderDashboard()));
+      bActions.append(action("change_password", () => $("password-change").click()));
+      banner.append(identity, bActions);
+      $("patient-banner").replaceChildren(banner); $("patient-banner").hidden = false;
+      $("patient-file-nav").hidden = true; $("patient-navigation").hidden = true;
+      const fNames = ["overview", "roster", "treatments", "vitals", "reports", "appointments", "documents"].filter(n => n === "overview" || permissions.includes(permissionFor(n)));
+      fnav.replaceChildren();
+      fNames.forEach(n => {
+        const btn = action(fTitles[n] || n, () => openTab(n));
+        btn.classList.toggle("active", activeTab === n);
+        btn.setAttribute("aria-current", activeTab === n ? "page" : "false");
+        fnav.append(btn);
+      });
+      fnav.hidden = false;
+      const body = node("div"), renderers = { overview: familyHome, roster, treatments, vitals: b => familyMonitoring(b), reports, appointments, documents };
+      content.replaceChildren(body);
+      try { if (renderers[activeTab]) await renderers[activeTab](body); } catch (e) { body.append(node("p", e.message, "warning")); }
+      return;
+    }
+    if (fnav) { fnav.hidden = true; fnav.replaceChildren(); }
+    const titles = {overview:"patient_overview", treatments:"medication_screen", vitals:"vitals", fluids:"fluids", reports:"reports", roster:"roster", appointments:"appointments", documents:"documents", profile:"profile", audit:"audit"};
     page(titles[activeTab] || activeTab, `${activeTab}_description`, null); $("workspace-breadcrumb").textContent = t("medical_file"); const content = $("content"); content.replaceChildren(node("p", t("loading")));
     const p = patients.find(p => p.id === patientId), banner = node("div", undefined, "patient-banner"), identity = node("div", undefined, "patient-identity"), name = node("div"); name.append(node("h2", p?.full_name || `#${patientId}`), node("p", `${t("age")}: ${p?.age ?? "—"} · ${t("patient_record")} #${patientId}`)); identity.append(node("span", p?.full_name.slice(0, 1) || "—", "avatar"), name); const bannerActions = node("div", undefined, "header-actions"); bannerActions.append(action("back_to_patients", () => renderDashboard())); if (isAdmin()) bannerActions.append(action("assign_accounts", () => manageAccounts(true))); banner.append(identity, bannerActions); $("patient-banner").replaceChildren(banner); $("patient-banner").hidden = false;
     const navigation = $("patient-navigation"); navigation.replaceChildren(); const names = ["overview", "vitals", "treatments", "fluids", "reports", "roster", "appointments", "documents", "profile", ...(isAdmin() ? ["audit"] : [])].filter(name => name === "overview" || name === "audit" || permissions.includes(permissionFor(name)));
-    names.forEach((name, idx) => { const button = action(name === "vitals" && isFamily() ? "vital_averages" : titles[name] || name, () => openTab(name)); const step = node("span", String(idx + 1), "nav-step-num"); button.prepend(step); button.classList.toggle("active", activeTab === name); button.setAttribute("aria-current", activeTab === name ? "page" : "false"); navigation.append(button); }); const pfn = $("patient-file-nav"); if (pfn) pfn.hidden = false; navigation.hidden = false;
+    names.forEach((name, idx) => { const button = action(titles[name] || name, () => openTab(name)); const step = node("span", String(idx + 1), "nav-step-num"); button.prepend(step); button.classList.toggle("active", activeTab === name); button.setAttribute("aria-current", activeTab === name ? "page" : "false"); navigation.append(button); }); const pfn = $("patient-file-nav"); if (pfn) pfn.hidden = false; navigation.hidden = false;
     const body = node("div"), renderers = {overview:patientOverview, profile, treatments, vitals: body => monitoring(body, "vitals"), fluids: body => monitoring(body, "fluids"), reports, roster, appointments, documents, audit}; content.replaceChildren(body);
     try { if (renderers[activeTab]) await renderers[activeTab](body); } catch (e) { body.append(node("p", e.message, "warning")); }
+  }
+  async function familyHome(body) {
+    const permitted = name => permissions.includes(name);
+    const [shifts, medRows, daily, handover, summary] = await Promise.all([
+      permitted("roster") ? api(path("shifts")) : [],
+      permitted("treatments") ? api(path("treatments")) : [],
+      permitted("reports") ? api(path("entries?kind=daily")) : [],
+      permitted("reports") ? api(path("entries?kind=handover")) : [],
+      permitted("monitoring") ? api(path("summary?start=" + encodeURIComponent(fromTime(defaultCairoDayStart())))).catch(() => null) : null
+    ]);
+    const heroGrid = node("div", undefined, "family-hero-grid");
+    if (permitted("roster")) {
+      const card = node("section", undefined, "family-roster-card");
+      card.append(node("h2", t("family_roster_title")), node("p", t("family_roster_help"), "muted"));
+      const upcoming = shifts.filter(s => !s.cancelled && new Date(s.ends_at) > new Date()).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)).slice(0, 3);
+      if (upcoming.length) {
+        const todayStr = inputTime(new Date().toISOString()).slice(0, 10);
+        const tomorrowDate = new Date(); tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+        const tomorrowStr = inputTime(tomorrowDate.toISOString()).slice(0, 10);
+        upcoming.forEach(s => {
+          const row = node("div", undefined, "family-roster-row"), left = node("div");
+          const sDay = inputTime(s.starts_at).slice(0, 10);
+          const dayLabel = sDay === todayStr ? (language === "ar" ? "اليوم" : "Today") : sDay === tomorrowStr ? (language === "ar" ? "غدًا" : "Tomorrow") : sDay;
+          left.append(node("strong", s.nurse_name), node("small", `${localTime(s.starts_at)} — ${localTime(s.ends_at)}`));
+          row.append(left, node("span", dayLabel, "family-day-tag"));
+          card.append(row);
+        });
+      } else card.append(node("p", t("no_shifts"), "empty"));
+      buttons(card, action("family_tab_roster", () => openTab("roster")));
+      heroGrid.append(card);
+    }
+    if (permitted("monitoring") && summary) {
+      const card = node("section", undefined, "family-fluid-card");
+      card.append(node("h2", t("family_fluid_title")), node("p", `${localTime(summary.start)} — ${localTime(summary.end)}`, "muted"));
+      const m = node("div", undefined, "metrics");
+      metric(m, "intake_ml", summary.intake_ml);
+      metric(m, "output_ml", summary.output_ml);
+      metric(m, "balance_ml", (summary.balance_ml > 0 ? "+" : "") + summary.balance_ml);
+      card.append(m, node("p", t("recorded_only"), "muted"));
+      buttons(card, action("family_tab_summary", () => openTab("vitals")));
+      heroGrid.append(card);
+    }
+    body.append(heroGrid);
+    if (permitted("monitoring") && summary) {
+      const vCard = section("family_vitals_title", "daily_average");
+      vitalCards(vCard, null, summary.averages, null);
+      body.append(vCard);
+    }
+    const lowerGrid = node("div", undefined, "family-hero-grid");
+    if (permitted("reports")) {
+      const rCard = section("family_tab_reports", "approved_reports_only");
+      const latest = [...daily, ...handover].sort((a, b) => new Date(b.observed_at) - new Date(a.observed_at)).slice(0, 2);
+      if (latest.length) latest.forEach(row => { const box = node("div", undefined, "report-body"); box.append(node("strong", `${t(row.kind)} · ${localTime(row.observed_at)}`), node("p", row.data.general_condition || row.data.ending_condition)); rCard.append(box); });
+      else rCard.append(node("p", t("no_reports"), "empty"));
+      buttons(rCard, action("family_tab_reports", () => openTab("reports")));
+      lowerGrid.append(rCard);
+    }
+    if (permitted("treatments")) {
+      const mCard = section("family_tab_meds", "medication_overview_help");
+      mCard.append(node("div", `${medRows.length} ${t("prescribed_orders")}`, "metric-value"));
+      medRows.slice(0, 3).forEach(r => mCard.append(node("p", `${r.data.medication} · ${r.data.dose} (${r.data.scheduled_times.map(v => v.slice(0, 5)).join(" · ")})`)));
+      if (!medRows.length) mCard.append(node("p", t("no_treatments"), "empty"));
+      buttons(mCard, action("family_tab_meds", () => openTab("treatments")));
+      lowerGrid.append(mCard);
+    }
+    body.append(lowerGrid);
+    if (permitted("appointments")) {
+      const cta = section("family_tab_visits", "services_overview_help", openTabButton("request_service", () => openTab("appointments"), true));
+      cta.append(node("p", t("service_list_summary")));
+      body.append(cta);
+    }
+  }
+  async function familyMonitoring(container) {
+    const card = section("family_tab_summary", "daily_average");
+    const data = await api(path("summary?start=" + encodeURIComponent(fromTime(defaultCairoDayStart()))));
+    card.append(node("p", `${localTime(data.start)} — ${localTime(data.end)}`, "muted"));
+    vitalCards(card, null, data.averages, null);
+    const fMetrics = node("div", undefined, "metrics");
+    metric(fMetrics, "intake_ml", data.intake_ml);
+    metric(fMetrics, "output_ml", data.output_ml);
+    metric(fMetrics, "balance_ml", (data.balance_ml > 0 ? "+" : "") + data.balance_ml);
+    metric(fMetrics, "previous_balance_ml", data.previous_balance_ml);
+    card.append(node("h3", t("family_fluid_title")), fMetrics, node("p", t("recorded_only"), "notice"));
+    fluidComparison(card, data);
+    container.append(card);
   }
   function vitalCards(container, rows, averages, plan) {
     const strip = node("div", undefined, "vital-strip"), definitions = [["blood_pressure", "systolic", "mmHg"], ["heart_rate", "heart_rate", "bpm"], ["spo2", "spo2", "%"], ["temperature", "temperature", "°C"], ["respiratory_rate", "respiratory_rate", "/min"], ["glucose", "glucose", "mg/dL"]];
@@ -222,6 +344,17 @@
     const permitted = name => permissions.includes(name);
     const [detail, treatments, daily, handover, shifts, vitals] = await Promise.all([permitted("profile") ? api(`/patients/${patientId}`) : null, permitted("treatments") ? api(path("treatments")) : [], permitted("reports") ? api(path("entries?kind=daily")) : [], permitted("reports") ? api(path("entries?kind=handover")) : [], permitted("roster") ? api(path("shifts")) : [], permitted("monitoring") && !isFamily() ? api(path("entries?kind=vital")) : []]);
     const plan = detail?.monitoring_plan || null;
+    if (actor.role === "nurse" && permitted("roster")) {
+      const now = Date.now();
+      const myShift = shifts.find(s => !s.cancelled && s.nurse_id === actor.id && !s.departed_at && new Date(s.ends_at).getTime() > now);
+      if (myShift) {
+        const strip = node("div", undefined, "nurse-shift-strip"), info = node("div");
+        info.append(node("strong", `${t(new Date(myShift.starts_at).getTime() <= now ? "ongoing_shift" : "next_shift")} · ${myShift.nurse_name}`), node("small", `${localTime(myShift.starts_at)} — ${localTime(myShift.ends_at)}`));
+        const btn = openTabButton(myShift.arrived_at ? "departure" : "arrival", async () => { await api(path(`shifts/${myShift.id}/attendance`), { method: "POST", body: { event: myShift.arrived_at ? "departure" : "arrival" } }); await render(); }, true);
+        strip.append(info, btn);
+        body.append(strip);
+      }
+    }
     if (permitted("monitoring") && !isFamily()) { body.append(node("p", t("latest_recorded_vitals"), "eyebrow")); vitalCards(body, [...vitals].sort((a,b) => new Date(b.observed_at)-new Date(a.observed_at)), null, plan); }
     const grid = node("div", undefined, "overview-grid");
     if (permitted("treatments")) { const card = section("medication_screen", "medication_overview_help"), currentDate = inputTime(new Date().toISOString()).slice(0,10), current = treatments.filter(row => row.data.start_date <= currentDate && row.data.end_date >= currentDate); card.append(node("div", `${current.length} ${t("prescribed_orders")}`, "metric-value")); current.slice(0,3).forEach(row => card.append(node("p", `${row.data.medication} · ${row.data.dose}`))); if (!current.length) card.append(node("p", t("no_treatments"), "empty")); buttons(card, openTabButton("open_medication", () => openTab("treatments"), true)); grid.append(card); }
@@ -253,28 +386,61 @@
   const saveTreatment = d => ({ ...d, scheduled_times: d.scheduled_times.split(",").map(s => s.trim()) });
   async function treatments(container) {
     const [rows, administrations] = await Promise.all([api(path("treatments")), api(path("entries?kind=medication"))]);
-    const body = section("medication_screen", "treatments_description", ...(isAdmin() ? [action("add_prescription", () => openForm("treatments", treatmentFields, {}, d => api(path("treatments"), {method:"POST",body:saveTreatment(d)})))] : [])); container.append(body);
-    if (!isFamily()) {
-      body.append(node("p", t("medication_notice"), "notice"));
-      const toolbar = node("div", undefined, "toolbar"), label = node("label", t("period_from")), start = node("input"), filterLabel = node("label", t("filter_doses")), filter = node("select"), scheduled = node("div"); start.type = "datetime-local"; start.required = true; start.value = doseStarts.get(patientId) || ""; label.append(start); ["all_doses","pending","done","not_given","delayed"].forEach(name => { const option = node("option", t(name)); option.value = name; filter.append(option); }); filterLabel.append(filter); filter.onchange = () => load().catch(error); toolbar.append(label, filterLabel, action("show_schedule", load)); body.append(toolbar, scheduled);
-      if (!start.value && actor.role === "nurse" && permissions.includes("roster")) { const shifts = await api(path("shifts")), now = Date.now(), shift = shifts.find(s => !s.cancelled && s.nurse_id === actor.id && new Date(s.starts_at).getTime() <= now && new Date(s.ends_at).getTime() > now); if (shift) start.value = inputTime(shift.starts_at); }
-      if (!start.value) start.value = defaultCairoDayStart();
-      async function load() {
-        if (!start.reportValidity()) return; doseStarts.set(patientId, start.value);
-        const items = await api(path("treatment-schedule?start=" + encodeURIComponent(fromTime(start.value)))), list = table(["scheduled_at", "medication", "dose", "status", "observed_at", "author_name", "dose_action"]); scheduled.replaceChildren();
-        const counts = node("div", undefined, "metrics"); ["pending","done","not_given","delayed"].forEach(name => metric(counts,name,items.filter(item => item.status === name).length)); scheduled.append(counts);
-        const visible = items.filter(item => filter.value === "all_doses" || item.status === filter.value);
-        visible.forEach(item => { const recorded = administrations.find(r => r.id === item.entry_id), state = badge(item.status), controls = node("div", undefined, "header-actions");
-          if (writer() && actor.role !== "therapist") {
-            if (!item.entry_id) controls.append(action("mark_done", async () => { await api(path("entries"), { method: "POST", body: { kind: "medication", observed_at: new Date().toISOString(), data: { treatment_id: item.treatment_id, scheduled_at: item.scheduled_at, status: "done", reason: null } } }); await refreshView(); }), action("dose_options", () => entryForm("medication", { data: { treatment_id: item.treatment_id, scheduled_at: item.scheduled_at, status: "pending" } })));
-            else if (recorded) controls.append(action("correct", () => entryForm("medication", recorded)));
-          }
-          controls.querySelectorAll("button").forEach(button => { if (button.textContent === t("mark_done")) button.classList.add("primary"); });
-          cells(list.body, [localTime(item.scheduled_at), item.medication, item.dose, state, localTime(recorded?.observed_at), recorded?.author_name, controls]);
-        }); if (visible.length) scheduled.append(list.wrap); else emptyState(scheduled, "no_matching_doses", "medication_empty_help");
+    if (isFamily()) {
+      const body = section("family_tab_meds", "authorized_orders_only");
+      if (!rows.length) emptyState(body, "no_treatments", "authorized_orders_only");
+      else {
+        const grid = node("div", undefined, "family-med-grid");
+        rows.forEach(row => {
+          const card = node("article", undefined, "family-med-card");
+          card.append(node("h3", row.data.medication));
+          const meta = node("div", undefined, "family-med-meta");
+          meta.append(
+            node("span", `${t("dose")}: ${row.data.dose}`, "family-med-pill"),
+            node("span", row.data.route, "family-med-pill"),
+            node("span", row.data.frequency, "family-med-pill")
+          );
+          card.append(meta, node("p", `${t("dose_times_display")}: ${row.data.scheduled_times.map(v => v.slice(0, 5)).join(" · ")}`), node("small", `${t("prescribing_doctor")}: ${row.data.prescribing_doctor} · ${row.data.start_date} → ${row.data.end_date}`));
+          if (row.data.instructions) card.append(node("p", row.data.instructions, "muted"));
+          grid.append(card);
+        });
+        body.append(grid);
       }
-      if (start.value) await load(); else scheduled.append(node("p", t("choose_period"), "empty"));
+      container.append(body);
+      return;
     }
+    const body = section("medication_screen", "treatments_description", ...(isAdmin() ? [openTabButton("add_prescription", () => openForm("treatments", treatmentFields, {}, d => api(path("treatments"), {method:"POST",body:saveTreatment(d)})), true)] : [])); container.append(body);
+    body.append(node("p", t("medication_notice"), "notice"));
+    let filterStatus = "all_doses";
+    const emarBar = node("div", undefined, "emar-bar"), searchBox = node("input"), pills = node("div", undefined, "emar-pills");
+    searchBox.type = "search"; searchBox.className = "emar-search"; searchBox.placeholder = language === "ar" ? "بحث في أسماء الأدوية، الجرعة، أو المسار..." : "Search medications, dose, or route...";
+    const pillButtons = {};
+    ["all_doses","pending","done","delayed","not_given"].forEach(name => {
+      const btn = node("button", t(name), "emar-pill" + (name === filterStatus ? " active" : "")); btn.type = "button";
+      btn.onclick = () => { filterStatus = name; Object.entries(pillButtons).forEach(([k, el]) => el.classList.toggle("active", k === name)); load().catch(error); };
+      pillButtons[name] = btn; pills.append(btn);
+    });
+    emarBar.append(searchBox, pills);
+    const toolbar = node("div", undefined, "toolbar"), label = node("label", t("period_from")), start = node("input"), scheduled = node("div"); start.type = "datetime-local"; start.required = true; start.value = doseStarts.get(patientId) || ""; label.append(start); toolbar.append(label, action("show_schedule", load));
+    body.append(emarBar, toolbar, scheduled);
+    searchBox.oninput = () => load().catch(error);
+    if (!start.value && actor.role === "nurse" && permissions.includes("roster")) { const shifts = await api(path("shifts")), now = Date.now(), shift = shifts.find(s => !s.cancelled && s.nurse_id === actor.id && new Date(s.starts_at).getTime() <= now && new Date(s.ends_at).getTime() > now); if (shift) start.value = inputTime(shift.starts_at); }
+    if (!start.value) start.value = defaultCairoDayStart();
+    async function load() {
+      if (!start.reportValidity()) return; doseStarts.set(patientId, start.value);
+      const items = await api(path("treatment-schedule?start=" + encodeURIComponent(fromTime(start.value)))), list = table(["scheduled_at", "medication", "dose", "status", "observed_at", "author_name", "dose_action"]); scheduled.replaceChildren();
+      const counts = node("div", undefined, "metrics"); ["pending","done","not_given","delayed"].forEach(name => metric(counts,name,items.filter(item => item.status === name).length)); scheduled.append(counts);
+      const q = searchBox.value.trim().toLocaleLowerCase();
+      const visible = items.filter(item => (filterStatus === "all_doses" || item.status === filterStatus) && (!q || `${item.medication} ${item.dose}`.toLocaleLowerCase().includes(q)));
+      visible.forEach(item => { const recorded = administrations.find(r => r.id === item.entry_id), state = badge(item.status), controls = node("div", undefined, "header-actions");
+        if (writer() && actor.role !== "therapist") {
+          if (!item.entry_id) controls.append(openTabButton("mark_done", async () => { await api(path("entries"), { method: "POST", body: { kind: "medication", observed_at: new Date().toISOString(), data: { treatment_id: item.treatment_id, scheduled_at: item.scheduled_at, status: "done", reason: null } } }); await refreshView(); }, true), action("dose_options", () => entryForm("medication", { data: { treatment_id: item.treatment_id, scheduled_at: item.scheduled_at, status: "pending" } })));
+          else if (recorded) controls.append(action("correct", () => entryForm("medication", recorded)));
+        }
+        cells(list.body, [localTime(item.scheduled_at), item.medication, item.dose, state, localTime(recorded?.observed_at), recorded?.author_name, controls]);
+      }); if (visible.length) scheduled.append(list.wrap); else emptyState(scheduled, "no_matching_doses", "medication_empty_help");
+    }
+    await load();
     const orders = section("prescribed_orders", "authorized_orders_only"), list = table(["medication","dose","route","scheduled_times","start_date","end_date","prescribing_doctor",...(isAdmin() ? ["edit"] : [])]);
     rows.forEach(row => { const medication = node("div"); medication.append(node("strong", row.data.medication)); if (row.data.instructions) medication.append(node("small", row.data.instructions)); cells(list.body,[medication,row.data.dose,row.data.route,row.data.scheduled_times.map(time => time.slice(0,5)).join(" · "),row.data.start_date,row.data.end_date,row.data.prescribing_doctor,...(isAdmin() ? [action("edit", () => openForm("treatments", treatmentFields, {...row.data,scheduled_times:row.data.scheduled_times.join(",")}, d => api(path(`treatments/${row.id}`),{method:"PUT",body:saveTreatment(d)})))] : [])]); });
     if (rows.length) orders.append(list.wrap); else emptyState(orders,"no_treatments","authorized_orders_only"); container.append(orders);
@@ -292,7 +458,8 @@
   function sharing(row, resource) { return action(row.family_visible ? "revoke" : "approve", () => openForm("approve", [field("reason", "textarea", true)], {}, d => api(path(`${resource}/${row.id}/sharing`), { method: "PATCH", body: { family_visible: !row.family_visible, reason: d.reason } }))); }
   async function reports(container) {
     const kinds = actor.role === "therapist" ? ["physiotherapy"] : ["daily", "handover", "physiotherapy"]; if (!kinds.includes(reportKind)) reportKind = kinds[0];
-    const body = section("nursing_sheet", "reports_description", action("print", () => window.print())); container.append(body); body.append(node("p",t("report_review_notice"),"notice"));
+    const body = section(isFamily() ? "family_tab_reports" : "nursing_sheet", isFamily() ? "approved_reports_only" : "reports_description", action("print", () => window.print())); container.append(body);
+    if (!isFamily()) body.append(node("p",t("report_review_notice"),"notice"));
     segmented(body,kinds,reportKind,async kind => { reportKind = kind; await render(); });
     if (writer() && (actor.role !== "nurse" || reportKind !== "physiotherapy")) { const add = action(reportKind === "daily" ? "new_daily" : reportKind === "handover" ? "new_handover" : "new_session",() => entryForm(reportKind)); add.classList.add("primary"); body.append(add); }
     const toolbar = node("form",undefined,"toolbar"), search = node("input"), start = node("input"), end = node("input"), results = node("div"); search.type = "search"; search.maxLength = 100; start.type = end.type = "datetime-local";
@@ -318,21 +485,23 @@
       if (plan?.interval_minutes) body.append(node("p", `${t("monitoring_interval")}: ${plan.interval_minutes} ${language === "ar" ? "دقيقة" : "min"}`, "monitor-badge"));
       if (clinicalWriter) {
         const inlineCard = node("section", undefined, "card inline-vitals-card"), inlineForm = node("form");
-        inlineCard.append(node("h3", t("inline_vitals_title")));
+        const head = node("div", undefined, "inline-vitals-head");
+        const obsLabel = node("label"), obsInput = node("input");
+        obsInput.name = "observed_at"; obsInput.type = "datetime-local"; obsInput.required = true; obsInput.value = inputTime(new Date().toISOString());
+        obsLabel.append(node("span", t("observed_at")), obsInput);
+        head.append(node("h3", t("inline_vitals_title")), obsLabel);
         const grid = node("div", undefined, "inline-vitals-grid");
         const quickDefs = [
-          ["observed_at", "datetime-local", inputTime(new Date().toISOString())],
-          ["respiratory_rate", "number", ""], ["spo2", "number", ""],
-          ["systolic", "number", ""], ["diastolic", "number", ""],
-          ["heart_rate", "number", ""], ["temperature", "number", ""],
-          ["glucose", "number", ""], ["pain", "number", ""],
-          ["consciousness", "text", ""]
+          ["respiratory_rate", "number"], ["spo2", "number"],
+          ["systolic", "number"], ["diastolic", "number"],
+          ["heart_rate", "number"], ["temperature", "number"],
+          ["glucose", "number"], ["pain", "number"],
+          ["consciousness", "text"]
         ];
-        quickDefs.forEach(([name, type, defVal]) => {
+        quickDefs.forEach(([name, type]) => {
           const lbl = node("label"), ctrl = node("input");
-          ctrl.name = name; ctrl.type = type; if (defVal) ctrl.value = defVal;
+          ctrl.name = name; ctrl.type = type;
           if (type === "number") { ctrl.step = name === "pain" ? "1" : "any"; if (name !== "temperature") ctrl.min = "0"; if (name === "pain") ctrl.max = "10"; if (name === "spo2") ctrl.max = "100"; }
-          if (name === "observed_at") ctrl.required = true;
           if (name === "consciousness") lbl.className = "wide-field";
           lbl.append(node("span", t(name)), ctrl); grid.append(lbl);
         });
@@ -344,13 +513,12 @@
         });
         const submitBtn = node("button", t("save_vitals"), "primary"); submitBtn.type = "submit";
         const formActions = node("div", undefined, "record-actions"); formActions.append(submitBtn);
-        inlineForm.append(grid, extra, formActions);
+        inlineForm.append(head, grid, extra, formActions);
         inlineForm.onsubmit = async ev => {
           ev.preventDefault(); submitBtn.disabled = true;
           try {
             const payload = {};
             quickDefs.forEach(([name, type]) => {
-              if (name === "observed_at") return;
               const raw = inlineForm.elements.namedItem(name).value.trim();
               if (raw === "") payload[name] = null;
               else payload[name] = type === "number" ? Number(raw) : raw;
@@ -359,7 +527,7 @@
               const raw = inlineForm.elements.namedItem(name).value.trim();
               payload[name] = raw === "" ? null : raw;
             });
-            await api(path("entries"), { method: "POST", body: { kind: "vital", observed_at: fromTime(inlineForm.elements.namedItem("observed_at").value), data: payload } });
+            await api(path("entries"), { method: "POST", body: { kind: "vital", observed_at: fromTime(obsInput.value), data: payload } });
             $("message").classList.remove("error"); $("message").textContent = t("saved");
             await refreshView();
           } catch (e) { error(e); } finally { submitBtn.disabled = false; }
@@ -486,6 +654,7 @@
   Object.assign(words, { unknown: ["غير معلوم", "Unknown"], delivery_unknown: ["نتيجة الإرسال غير مؤكدة", "Submission outcome uncertain"], sms_auto_notice: ["حفظ مزود فعّال يتيح إرسال الإشعارات تلقائيًا للأرقام المسجلة، وقد يشمل إشعارات معلقة ورسوم المزود. بيانات الاعتماد لا تُعرض بعد حفظها.", "Saving an enabled provider activates automatic notifications to saved numbers, including pending notifications and provider charges. Credentials are never displayed after saving."], recorded_only: ["الإجمالي مبني على القيم المسجلة فقط؛ الشرطة — تعني ساعة غير مسجلة وليست كمية صفرًا.", "Totals include recorded amounts only; — means an unrecorded hour, not zero."], credentials_configured: ["بيانات الاعتماد", "Credentials"], sender_configured: ["رقم الإرسال", "SMS sender"], diagnosis_approved_by: words.approved_by, diagnosis_approved_at: words.approved_at });
   Object.assign(words, {
     request_service:["طلب خدمة أو زيارة","Request a service or visit"], your_requests:["طلبات الحالة","Patient requests"], request_details:["التفاصيل","Details"], coordinate_appointment:["مراجعة وتنسيق الموعد","Review & coordinate"], upload_document:["رفع ملف أو نتيجة","Upload document or result"], private_upload_help:["PDF أو صورة JPG / PNG. مرجع الموافقة مطلوب؛ لا يُنشر الملف للعامة.","PDF or JPG / PNG image. Consent reference is required; files are not public."], no_documents:["لا توجد ملفات متاحة في هذا العرض","No documents available in this view"], patient_identification:["معرّف المريض","Patient identification"], latest_vitals:["آخر علامات حيوية متاحة","Latest available vital signs"], diagnosis_approved_by:["اعتمد التشخيص","Diagnosis approved by"], diagnosis_approved_at:["وقت اعتماد التشخيص","Diagnosis approval time"], recorded_only:["الإجماليات من الكميات المسجلة فقط. عدم التسجيل لا يعني أن كمية السوائل صفر.","Totals include recorded quantities only. An unrecorded hour is not a measured zero."], delivery_unknown:["نتيجة الإرسال غير مؤكدة — لا تُعاد تلقائيًا","Submission uncertain — not automatically retried"], sms_auto_notice:["تُرسل التنبيهات تلقائيًا للأحداث بعد تهيئة المزود. لا تتضمن الرسائل الخارجية معلومات طبية حساسة.","Event notifications send automatically once a provider is configured. External messages exclude sensitive medical information."], credentials_configured:["بيانات المزود","Provider credentials"], sender_configured:["رقم المُرسِل","SMS sender"], action:["الإجراء","Action"], resource:["السجل","Record"], actor_name:["المستخدم","User"], created_at:["التوقيت","Time"], before:["قبل التعديل","Before"], after:["بعد التعديل","After"], other:["آخر","Other"], home_service:["الخدمة المنزلية","Home service"], fluid_comparison:["مقارنة صافي السوائل بين الفترتين mL","Fluid net balance comparison · mL"], current_period:["الفترة المحددة","Selected period"], previous_period:["الفترة السابقة","Previous period"],
+    dose_times_display:["مواعيد الجرعات", "Dose times"], family_welcome:["أهلًا بك في متابعة رعاية","Welcome to care updates for"], family_subtitle:["متابعة مطمئنة وواضحة · كل المعلومات المعتمدة في مكان واحد","Calm, clear updates · all approved care info in one place"], family_tab_home:["الرئيسية", "Home"], family_tab_roster:["جدول التمريض", "Nursing schedule"], family_tab_meds:["الأدوية الحالية", "Current medications"], family_tab_summary:["المتابعة اليومية", "Daily summary"], family_tab_reports:["التقارير المعتمدة", "Approved reports"], family_tab_visits:["طلب خدمة / زيارة", "Request a visit"], family_tab_docs:["التحاليل والملفات", "Results & files"], family_roster_title:["التمريض القادم واليوم", "Today & upcoming nurses"], family_roster_help:["مواعيد الورديات المنسّقة (12 ساعة لكل وردية)","Scheduled 12-hour nursing shifts"], family_fluid_title:["ملخص السوائل اليوم", "Today's fluid summary"], family_vitals_title:["متوسط العلامات الحيوية اليوم", "Today's average vital signs"],
     medical_file:["الملف الطبي","Medical file"], back_to_patients:["→ قائمة المرضى","← Patient list"], inline_vitals_title:["إضافة علامات حيوية جديدة","Add new vital signs"], save_vitals:["حفظ العلامات الحيوية","Save vital signs"], out_of_range:["خارج النطاق المحدد","Out of range"], out_of_range_banner:["تنبيه: توجد قراءات خارج الحدود المعتمدة","Alert: readings outside authorized thresholds"], monitoring_interval:["جدول القياس المعتمد","Authorized monitoring interval"],
     secure_workspace:["رعاية واضحة. متابعة متصلة.","Clear care. Connected follow-up."], public_site:["الموقع الرئيسي","Public website"], login_heading:["كل تفاصيل الرعاية، في مكان واحد.","Every care detail. One connected workspace."], login_intro:["ملف المريض، العلاجات، شيت التمريض والمتابعة اليومية — لكل شخص واجهته وصلاحياته.","Patient records, medications, nursing sheets and daily monitoring. A focused workspace for each role."], admin_login_help:["ملفات المرضى، التمريض، العلاجات والتقارير.","Manage patients, nurses, prescriptions and reports."], nurse_login_help:["وردية واضحة. جرعات مسجلة. تسليم موثّق.","A clear shift, recorded doses and documented handovers."], family_login_help:["متابعة الرعاية والتمريض والتقارير المعتمدة.","Follow care, nursing schedules and approved reports."], private_access:["دخول خاص وآمن","PRIVATE & SECURE ACCESS"], patient_family:["المريض / الأسرة","Patient / family"], privacy_note:["المعلومات الطبية خاصة. يظهر لك فقط ما تسمح به صلاحيات حسابك.","Medical information is private. Your permissions determine what you can see."], private_records:["سجلات خاصة · وصول حسب الصلاحية","Private records · Permission-based access"], care_workspace:["رعاية المرضى","PATIENT CARE"], cancel:["إلغاء","Cancel"], active_accounts:["حسابات نشطة","Active accounts"], admin_home_description:["إدارة الحالات، متابعة التمريض ومراجعة التقارير من مكان واحد.","Manage patients, follow nursing care and review submitted reports."], clinical_home_description:["حالاتك المسندة، ورديات التمريض وآخر التقارير.","Your assigned patients, nursing shifts and recent reports."], care_activity:["متابعة الرعاية","Care activity"], home_table_description:["افتح ملف المريض للوصول إلى العلاجات والمتابعة وشيت التمريض.","Open a patient record for medications, monitoring and nursing sheets."], patient_record:["ملف المريض","Patient record"], not_recorded:["غير مسجل","Not recorded"], report_type:["نوع التقرير","Report type"], awaiting_review:["بانتظار مراجعة الإدارة","Awaiting administration review"], no_reports:["لا توجد تقارير في هذا العرض","No reports in this view"], reports_empty_help:["تظهر التقارير بعد إرسال التمريض. عرض الأسرة يقتصر على التقارير المعتمدة.","Reports appear after nursing submission. Family views contain approved reports only."], no_shifts:["لا توجد ورديات مسجلة","No nursing shifts recorded"], roster_empty_help:["تضيف الإدارة التمريض المسند ومواعيد الورديات. مدة الوردية 12 ساعة.","Administration schedules assigned nurses. Each shift lasts 12 hours."], no_visits:["لا توجد طلبات زيارة","No visit requests"], visits_empty_help:["اطلب الخدمة من ملف المريض لتراجعها الإدارة وتنسق الموعد.","Request a service from the patient record for administration review and coordination."], additional_details:["تفاصيل تمريضية إضافية — اختياري","Additional nursing details — optional"], select_type:["اختر النوع","Choose a type"], submit_report:["إرسال التقرير للإدارة","Submit report to administration"], report_submitted_notice:["أُرسل التقرير للإدارة. يظهر للأسرة بعد الاعتماد حسب الصلاحيات.","Report submitted to administration. Family access follows approval and permissions."], patient_overview:["نظرة عامة على المريض","Patient overview"], medication_screen:["العلاجات وسجل الإعطاء","Medications & administration"], vital_averages:["ملخص العلامات الحيوية","Vital-sign summary"], overview_description:["ملخص الرعاية وآخر ما تم تسجيله في ملف المريض.","A care overview and the latest recorded information."], treatments_description:["الأوامر الطبية الموصوفة وجدول الجرعات وسجل الإعطاء.","Prescribed orders, scheduled doses and administration history."], vitals_description:["سجّل القياسات الفعلية وراجع آخر القراءات والمتوسطات.","Record actual measurements and review the latest readings and averages."], fluids_description:["سجّل الداخل والخارج كل ساعة، وراجع إجمالي فترة 24 ساعة والفرق بينهما.","Record hourly intake and output, then review 24-hour totals and the net balance."], reports_description:["الشيت اليومي وتسليم الوردية، مع المسجل والوقت وحالة الاعتماد.","Daily nursing sheets and shift handovers, with author, time and approval status."], roster_description:["مواعيد التمريض المسند والحضور والمغادرة. كل وردية 12 ساعة.","Assigned nursing shifts, attendance and departure. Each shift lasts 12 hours."], appointments_description:["طلبات خدمات منزلية وزيارات، تراجعها الإدارة قبل التأكيد.","Home services and visits, reviewed by administration before confirmation."], documents_description:["تقارير ونتائج خاصة، تُشارك مع الأسرة بعد اعتماد الإدارة.","Private reports and results, shared with family after administration approval."], profile_description:["البيانات والتاريخ المرضي والحالة الحالية التي تدخلها الإدارة.","Patient details, medical history and current condition entered by administration."], audit_description:["سجل الوصول والتعديلات والتصحيحات مع المسجل والتوقيت.","Access, changes and corrections with actor and timestamp."], blood_pressure:["ضغط الدم","Blood pressure"], daily_average:["متوسط الفترة المحددة","Selected-period average"], latest_recorded_vitals:["آخر القراءات المسجلة — الوقت ظاهر لكل قياس","LATEST RECORDED READINGS — timestamp shown per measurement"], medication_overview_help:["العلاجات الحالية كما أدخلتها الإدارة بوصفة معتمدة.","Current treatments entered from authorized prescriptions."], prescribed_orders:["علاجات موصوفة","Prescribed orders"], no_treatments:["لا توجد علاجات موصوفة في هذا العرض","No prescribed treatments in this view"], open_medication:["فتح سجل العلاجات","Open medications"], nursing_sheet:["شيت التمريض","Nursing sheets"], approved_reports_only:["تقارير معتمدة فقط، بحسب صلاحياتك.","Approved reports only, according to your permissions."], reports_overview_help:["آخر الشيتات اليومية وتسليم الوردية.","Latest daily sheets and shift handovers."], open_reports:["عرض الشيتات","View nursing sheets"], new_daily:["شيت يومي جديد","New daily sheet"], new_handover:["تسليم وردية جديد","New shift handover"], new_session:["تسجيل جلسة","Record session"], nursing_roster:["جدول التمريض","Nursing roster"], roster_overview_help:["من يتولى الرعاية ومتى تبدأ الوردية.","Who provides care and when the shift begins."], ongoing_shift:["وردية جارية","Ongoing shift"], next_shift:["وردية قادمة","Upcoming shift"], open_roster:["عرض جدول التمريض","View nursing roster"], daily_monitoring:["ملخص السوائل والمتابعة","Fluid & monitoring summary"], summary_period_help:["حدّد فترة 24 ساعة لعرض السوائل والمتوسطات.","Select a 24-hour reporting period for fluids and averages."], services_visits:["الخدمات والزيارات","Services & visits"], services_overview_help:["طلب خدمة أو زيارة ومتابعة تنسيقها.","Request a service or visit and follow its coordination."], service_list_summary:["زيارة طبيب، علاج طبيعي، سوائل حديد، قياس سكر، أنبوب تغذية، اختبار حساسية أو جهاز فاكيوم الجروح.","Doctor visits, physiotherapy, iron infusion, glucose measurement, feeding tubes, allergy testing or Wound VAC."], add_prescription:["إضافة علاج موصوف","Add prescription"], filter_doses:["تصفية الجرعات","Filter doses"], all_doses:["كل الجرعات","All doses"], show_schedule:["عرض جدول 24 ساعة","Show 24-hour schedule"], dose_action:["الإجراء","Action"], dose_options:["لم يُعطَ / تأخير","Not given / delayed"], no_matching_doses:["لا توجد جرعات تطابق العرض","No matching doses"], medication_empty_help:["راجع بداية الفترة والتصفية. لا تُسجل جرعات خارج الوصفة المعتمدة.","Check the reporting start and filter. Only prescribed doses are recorded."], authorized_orders_only:["العلاجات تُدخلها الإدارة بناءً على أوامر طبية معتمدة.","Administration enters treatments from authorized medical orders."], administration_history:["سجل إعطاء الجرعات المسجلة","Recorded dose administration history"], from_date:["من وقت","From"], to_date:["إلى وقت","Until"], invalid_range:["نهاية الفترة يجب أن تكون بعد بدايتها.","The reporting end must follow the start."], new_vital:["تسجيل علامات حيوية","Record vital signs"], show_period:["عرض الفترة","Show period"], select_reporting_period:["اختر فترة التقرير","Select the reporting period"], input_column:["Input · الداخل mL","Input · mL"], output_column:["Output · الخارج mL","Output · mL"], save_hour:["حفظ الساعة","Save hour"], recorded:["المسجل","Recorded"], enter_amount:["أدخل كمية واحدة على الأقل؛ الحقل الفارغ لا يعني صفرًا.","Enter at least one amount. A blank field is not zero."], measurement_history:["تفاصيل القياسات والتصحيح","Measurement details & corrections"], no_measurements:["لا توجد قياسات في الفترة المحددة","No measurements in this period"], add_shift:["إضافة وردية 12 ساعة","Add 12-hour shift"], shift_status:["حالة الوردية","Shift status"], actions:["الإجراءات","Actions"], iron_infusion:["محلول الحديد","Iron infusion"], random_glucose:["قياس سكر عشوائي","Random blood glucose"], medication:["اسم الدواء","Medication"], current_condition:["المرض / الحالة الحالية","Current illness / condition"], scheduled_times:["مواعيد الجرعات (مفصولة بفواصل)","Dose times (comma-separated)"]
   });

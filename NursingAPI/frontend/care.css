@@ -236,9 +236,9 @@ small, .muted { color: var(--muted); }
 .workspace-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
 .workspace-heading .muted { font-size: 13px; margin: 2px 0 0; }
 .workspace-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.actor { display: flex; align-items: center; gap: 9px; padding: 5px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
-.actor strong { display: block; font-size: 12.5px; line-height: 1.25; }
-.actor small { display: block; font-size: 10.5px; color: var(--muted); }
+.actor { display: flex; align-items: center; gap: 9px; padding: 6px 14px; min-height: 44px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+.actor strong { display: block; font-size: 12.5px; line-height: 1.3; }
+.actor small { display: block; font-size: 10.5px; line-height: 1.35; color: var(--muted); }
 .avatar {
   width: 34px;
   height: 34px;
@@ -481,6 +481,104 @@ dialog::backdrop { background: rgba(12, 34, 48, 0.55); }
 .service-option span { font-weight: 800; font-size: 13px; color: var(--navy); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Distinct Family / Patient Portal Mode (Warm, Calm, Non-EMR) */
+body.family-mode { background: #f3f9f7; }
+body.family-mode .workspace-frame { display: block; max-width: 1180px; margin: 0 auto; }
+body.family-mode .workspace-rail { display: none !important; }
+body.family-mode .workspace-main { padding: 24px 20px 56px; max-width: 1180px; }
+body.family-mode .patient-banner {
+  background: linear-gradient(125deg, #0d6e6e, #158f85);
+  border-radius: 20px;
+  padding: 22px 26px;
+}
+.family-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #d5e8e4;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.family-nav button {
+  border-color: transparent;
+  background: transparent;
+  color: #3f5d66;
+  border-radius: 12px;
+  padding: 9px 15px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.family-nav button.active {
+  background: #e6f6f3;
+  color: #0b6e66;
+  border-color: #b4e2da;
+}
+.family-hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+.family-roster-card {
+  background: linear-gradient(145deg, #eaf8f5, #ffffff);
+  border: 1px solid #c3e6df;
+  border-radius: 18px;
+  padding: 20px;
+}
+.family-roster-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #d8ebe7;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+.family-roster-row strong { display: block; color: var(--navy); font-size: 15px; }
+.family-roster-row small { color: var(--muted); font-size: 12px; }
+.family-day-tag { padding: 4px 10px; border-radius: 999px; background: #e6f6f3; color: #0b6e66; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.family-fluid-card {
+  background: linear-gradient(145deg, #eef6fc, #ffffff);
+  border: 1px solid #cde0f2;
+  border-radius: 18px;
+  padding: 20px;
+}
+.family-med-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.family-med-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 14px;
+  padding: 16px;
+}
+.family-med-card h3 { margin: 0 0 6px; font-size: 16px; }
+.family-med-meta { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.family-med-pill { padding: 3px 10px; border-radius: 999px; background: #edf4f6; color: var(--navy); font-size: 12px; font-weight: 700; }
+
+/* MedScope Photo #3 Inline Vitals Header */
+.inline-vitals-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #edf2f4; }
+.inline-vitals-head label { min-width: 220px; }
+
+/* MedScope Photo #4 eMAR Search & Filter Pills */
+.emar-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 14px 0; padding: 12px 14px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; }
+.emar-search { flex: 1; min-width: 220px; }
+.emar-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.emar-pill { min-height: 36px; padding: 5px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 12.5px; font-weight: 700; }
+.emar-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Nurse shift attendance strip */
+.nurse-shift-strip { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-radius: 14px; background: linear-gradient(120deg, #e7f6f4, #f7fcfb); border: 1px solid #b8e0dd; margin-bottom: 16px; }
+.nurse-shift-strip strong { color: var(--navy); font-size: 15px; display: block; }
+.nurse-shift-strip small { color: var(--muted); font-size: 12.5px; }
+
+/* Body mode role indicator for Admin vs Nurse */
+body.admin-mode .patient-banner { background: linear-gradient(120deg, #123246, #1d4e68); }
+body.nurse-mode .patient-banner { background: linear-gradient(120deg, #0b5663, #087f8c); }
+
+@media (max-width: 900px) {
+  .family-hero-grid, .family-med-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 1240px) {
   .vital-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -492,7 +590,7 @@ dialog::backdrop { background: rgba(12, 34, 48, 0.55); }
   .workspace-frame { grid-template-columns: 1fr; }
   .workspace-rail { position: static; height: auto; border-inline-end: 0; border-bottom: 1px solid var(--border); padding: 12px 14px; gap: 10px; }
   .workspace-nav, .patient-navigation { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
-  .workspace-nav button, .workspace-nav a, .patient-navigation button { width: auto; flex-shrink: 0; padding: 8px 12px; }
+  .workspace-nav button, .workspace-nav a, .patient-navigation button { width: auto; flex-shrink: 0; white-space: nowrap; padding: 8px 14px; }
   .patient-sidebar { display: none; }
   .rail-footer { display: flex; padding: 0; border: 0; margin: 0; gap: 6px; }
   .rail-footer button { width: auto; }
