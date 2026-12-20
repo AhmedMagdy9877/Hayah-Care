@@ -12,6 +12,7 @@ from pydantic import AwareDatetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth.models import AdminRole, AdminUser
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.domain_errors import DomainError
@@ -41,10 +42,45 @@ def login(request: Request, form: OAuth2PasswordRequestForm = Depends(), db: Ses
 
 
 @router.get('/notification-settings')
-def notification_settings(actor: dict = Depends(current_actor)):
+def notification_settings(actor: dict = Depends(current_actor), db: Session = Depends(get_db)):
     from app.patient_care.notifications import configuration
     svc.manager(actor)
-    return configuration()
+    result = configuration(actor['id'])
+    result['can_configure'] = db.get(AdminUser, actor['id']).role == AdminRole.owner
+    return result
+
+
+@router.put('/notification-settings')
+def configure_notifications(data: s.NotificationSetup, actor: dict = Depends(current_actor), db: Session = Depends(get_db)):
+    from app.patient_care.notifications import save_configuration
+    svc.manager(actor)
+    if db.get(AdminUser, actor['id']).role != AdminRole.owner:
+        raise DomainError(403, 'OWNER_REQUIRED', 'Only the owner may configure messaging credentials.')
+    save_configuration(data, actor['id'])
+    for channel in ('sms', 'whatsapp'):
+        column = getattr(CareNotification, channel + '_status')
+        for row in db.scalars(select(CareNotification).where(CareNotification.recipient == actor['key'], column == 'missing_phone')):
+            setattr(row, channel + '_status', 'pending')
+    svc.audit(db, actor, 'configure_notifications', 'notification_settings', after={'provider': data.provider, 'admin_phone_configured': bool(data.admin_phone)})
+    svc.commit(db)
+    return notification_settings(actor, db)
+
+
+@router.post('/notification-settings/test')
+def test_notification(data: s.NotificationTest, actor: dict = Depends(current_actor), db: Session = Depends(get_db)):
+    from app.patient_care.notifications import configuration, generic_message
+    from app.service_requests.notifications import _send_sms
+    svc.manager(actor)
+    if db.get(AdminUser, actor['id']).role != AdminRole.owner:
+        raise DomainError(403, 'OWNER_REQUIRED', 'Only the owner may send a configuration test.')
+    enforce(f"rl:care:sms-test:{actor['id']}", 3, 3600)
+    if not configuration()['sms_configured']:
+        raise DomainError(422, 'SMS_NOT_CONFIGURED', 'Save valid provider credentials and an SMS-enabled sender before testing.')
+    accepted, outcome = _send_sms(data.phone, generic_message())
+    status = 'accepted' if accepted else 'rejected' if outcome == 'PROVIDER_REJECTED' else 'rate_limited' if outcome == 'RATE_LIMITED' else 'unknown'
+    svc.audit(db, actor, 'test_sms', 'notification_settings', after={'status': status})
+    svc.commit(db)
+    return {'status': status, 'provider_accepted': accepted, 'delivery_confirmed': False}
 
 
 @router.get('/me')
@@ -67,6 +103,34 @@ def change_password(data: s.PasswordChange, actor: dict = Depends(current_actor)
     svc.audit(db, actor, 'change_password', str(account.id))
     svc.commit(db)
     return Response(status_code=204)
+
+
+@router.get('/dashboard')
+def care_dashboard(actor: dict = Depends(current_actor), db: Session = Depends(get_db)):
+    patients = svc.list_patients(db, actor)
+    if actor['role'] == 'admin':
+        allowed = {name: [row['id'] for row in patients] for name in ('reports', 'roster', 'appointments')}
+    else:
+        links = db.scalars(select(PatientAccess).where(PatientAccess.account_id == actor['id'], PatientAccess.is_active.is_(True))).all()
+        allowed = {name: [row.patient_id for row in links if name in row.permissions] for name in ('reports', 'roster', 'appointments')}
+    current = select(CareEntry.supersedes_id).where(CareEntry.supersedes_id.is_not(None))
+    report_query = select(CareEntry).where(CareEntry.patient_id.in_(allowed['reports']), CareEntry.kind.in_(['daily', 'handover', 'physiotherapy']), CareEntry.id.not_in(current))
+    if actor['role'] in svc.FAMILY:
+        report_query = report_query.where(CareEntry.family_visible.is_(True))
+    if actor['role'] == 'admin':
+        report_query = report_query.where(CareEntry.family_visible.is_(False))
+    reports = db.scalars(report_query.order_by(CareEntry.created_at.desc()).limit(20)).all()
+    shift_query = select(CareShift).where(CareShift.patient_id.in_(allowed['roster']), CareShift.cancelled.is_(False), CareShift.ends_at >= datetime.now(timezone.utc))
+    if actor['role'] == 'nurse':
+        shift_query = shift_query.where(CareShift.nurse_id == actor['id'])
+    shifts = db.scalars(shift_query.order_by(CareShift.starts_at).limit(20)).all()
+    appointments = db.scalars(select(CareAppointment).where(CareAppointment.patient_id.in_(allowed['appointments'])).order_by(CareAppointment.created_at.desc()).limit(20)).all()
+    svc.audit(db, actor, 'read_dashboard', 'dashboard')
+    svc.commit(db)
+    return {'patients': patients,
+            'reports': [svc.serialize(row, ['id', 'patient_id', 'kind', 'author_name', 'observed_at', 'family_visible']) for row in reports],
+            'shifts': [{**svc.serialize(row), 'nurse_name': db.get(CareAccount, row.nurse_id).full_name} for row in shifts],
+            'appointments': [svc.serialize(row, ['id', 'patient_id', 'kind', 'status', 'scheduled_at']) for row in appointments]}
 
 
 @router.get('/overview')
@@ -101,10 +165,17 @@ def update_account(account_id: int, data: s.AccountUpdate, actor: dict = Depends
     row = db.get(CareAccount, account_id)
     if not row:
         raise DomainError(404, 'NOT_FOUND', 'Account not found.')
-    before = {'is_active': row.is_active}
-    row.is_active = data.is_active
-    row.token_version += 1
-    svc.audit(db, actor, 'account_status', str(account_id), before=before, after={'is_active': row.is_active})
+    before = svc.serialize(row, ['is_active', 'full_name', 'phone'])
+    for name, value in data.model_dump(exclude_unset=True).items():
+        setattr(row, name, value)
+    if 'is_active' in data.model_fields_set:
+        row.token_version += 1
+    if 'phone' in data.model_fields_set:
+        for channel in ('sms', 'whatsapp'):
+            column = getattr(CareNotification, channel + '_status')
+            for notification in db.scalars(select(CareNotification).where(CareNotification.recipient == f'care:{account_id}', column == 'missing_phone')):
+                setattr(notification, channel + '_status', 'pending')
+    svc.audit(db, actor, 'account_update', str(account_id), before=before, after=svc.serialize(row, ['is_active', 'full_name', 'phone']))
     svc.commit(db)
     return svc.serialize(row, ACCOUNT_FIELDS)
 

@@ -2,7 +2,7 @@ from datetime import date, datetime, time
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 Role = Literal['patient', 'family', 'nurse', 'doctor', 'therapist']
 Permission = Literal['profile', 'treatments', 'monitoring', 'reports', 'roster', 'appointments', 'documents']
@@ -23,7 +23,42 @@ class AccountCreate(Input):
 
 
 class AccountUpdate(Input):
-    is_active: bool
+    is_active: bool | None = None
+    full_name: Short | None = None
+    phone: str | None = Field(default=None, pattern=r'^\+?[0-9]{10,15}$')
+
+    @model_validator(mode='after')
+    def changes(self):
+        if not self.model_fields_set or ('is_active' in self.model_fields_set and self.is_active is None) or ('full_name' in self.model_fields_set and self.full_name is None):
+            raise ValueError('Provide a valid account change')
+        return self
+
+
+class NotificationSetup(Input):
+    provider: Literal['', 'twilio', 'webhook']
+    account_sid: SecretStr | None = None
+    auth_token: SecretStr | None = None
+    from_number: str | None = Field(default=None, pattern=r'^\+[1-9][0-9]{7,14}$')
+    admin_phone: str | None = Field(default=None, pattern=r'^\+?[0-9]{10,15}$')
+    visit_reminder_minutes: int | None = Field(default=None, ge=1, le=10080)
+
+    @model_validator(mode='after')
+    def credentials(self):
+        import re
+        if self.account_sid and not re.fullmatch(r'AC[0-9a-fA-F]{32}', self.account_sid.get_secret_value()):
+            raise ValueError('Use a valid Twilio Account SID')
+        if self.auth_token and not 16 <= len(self.auth_token.get_secret_value()) <= 128:
+            raise ValueError('Use a valid provider authentication token')
+        if self.admin_phone:
+            from app.service_requests.notifications import _to_e164_eg
+            if not _to_e164_eg(self.admin_phone):
+                raise ValueError('Use a valid administration phone number')
+        return self
+
+
+class NotificationTest(Input):
+    phone: str = Field(pattern=r'^\+?[0-9]{10,15}$')
+    confirm_send: Literal[True]
 
 
 class PasswordReset(Input):

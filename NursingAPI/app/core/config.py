@@ -1,7 +1,8 @@
+import os
 from typing import Literal
 
 from pydantic import Field, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, JsonConfigSettingsSource, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -61,8 +62,16 @@ class Settings(BaseSettings):
     WHATSAPP_CONTENT_SID: str | None = None
     CARE_NOTIFICATION_WORKER_ENABLED: bool = True
     CARE_VISIT_REMINDER_MINUTES: int | None = Field(default=None, ge=1, le=10080)
+    CARE_NOTIFICATION_CONFIG_FILE: str = "var/care-notifications.json"
+    CARE_ADMIN_SMS_PHONES: dict[str, str] = Field(default_factory=dict)
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
+
+    @classmethod
+    def settings_customise_sources(cls, settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings):
+        private = JsonConfigSettingsSource(settings_cls, json_file=os.environ.get('CARE_NOTIFICATION_CONFIG_FILE', 'var/care-notifications.json'))()
+        messaging = {'SMS_PROVIDER', 'TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM_NUMBER', 'CARE_ADMIN_SMS_PHONES', 'CARE_VISIT_REMINDER_MINUTES'}
+        return init_settings, env_settings, lambda: {key: value for key, value in private.items() if key in messaging}, dotenv_settings, file_secret_settings
 
     @property
     def cors_origins_list(self) -> list[str]:

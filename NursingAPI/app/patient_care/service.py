@@ -254,7 +254,7 @@ def summary(db, actor, patient_id, start):
     for hour in range(24):
         low, high = start + timedelta(hours=hour), start + timedelta(hours=hour + 1)
         batch = [row for row in fluid if low <= row.observed_at < high]
-        hours.append({'start': low.isoformat(), 'intake_ml': sum(row.data['quantity_ml'] for row in batch if row.data['direction'] == 'intake'), 'output_ml': sum(row.data['quantity_ml'] for row in batch if row.data['direction'] == 'output')})
+        hours.append({'start': low.isoformat(), 'intake_ml': sum(row.data['quantity_ml'] for row in batch if row.data['direction'] == 'intake'), 'output_ml': sum(row.data['quantity_ml'] for row in batch if row.data['direction'] == 'output'), 'entries': len(batch)})
     audit(db, actor, 'read_summary', start.isoformat(), patient_id)
     commit(db)
     return {'start': start.isoformat(), 'end': end.isoformat(), 'averages': averages, 'series': series,

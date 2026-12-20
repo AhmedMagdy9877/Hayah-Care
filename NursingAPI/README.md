@@ -4,7 +4,7 @@ Arabic home-care service website, FastAPI backend and administration dashboard. 
 
 ## Patient-care extension — 20 December 2026
 
-The client-approved extension adds administration-created patient/family, nurse, doctor and physiotherapy accounts; configurable patient access and consent; authorized diagnoses/treatments; immutable nursing-report corrections; 24-hour monitoring/fluid summaries; 12-hour nursing shifts and attendance; service requests; approved private documents; audit logs; and persistent notification records. No AI or automated diagnoses are included.
+The care portal has three main entry points: administration, nursing and patient/family. Administration creates patients/accounts and assigns consented permissions. Nursing has daily/handover sheets, prescribed medication schedules with one-click Done, vitals and a 24-row hourly fluid chart with totals. Family views remain permission-filtered and approval-controlled. Existing doctor/therapist accounts use the same portal. Authorized orders, immutable corrections, 12-hour rosters, service requests, private results, audit and notifications remain supported. No AI or automated diagnoses are included.
 
 The API now serves the frontend itself. From this exact working directory:
 
@@ -16,11 +16,11 @@ Set-Location "C:\Users\TEBA\Downloads\NursingZone\HayahCare_phase1\NursingAPI"
 
 Open `http://127.0.0.1:8000/`, `http://127.0.0.1:8000/admin.html`, or `http://127.0.0.1:8000/care.html`. Keep the existing `.env` private and unchanged. Migrate only a reviewed, backed-up database; never run pytest against `hayah_phase1_dev` or `Nursing_Zone`.
 
-SMS remains opt-in through Twilio or a configured webhook. WhatsApp requires an official approved Twilio content template and credentials. The in-process delivery worker stores acceptance/unknown/revocation status, never includes clinical details, and does not automatically retry uncertain sends. Provider acceptance is not proof of delivery. Visit-reminder lead time is unset until configured; clinical intervals/thresholds and the daily fluid-period start require medical authorization. Uploads must use persistent private storage in a real deployment.
+The administration owner can configure Twilio and explicitly send a test from **إعداد SMS**. Credentials persist in the ignored private `var/care-notifications.json`, not the original `.env` or browser responses. Process environment settings override the private file. An approved webhook adapter must return JSON with `accepted: true`; HTTP success alone is insufficient. Saving an enabled provider activates automatic notifications and can incur provider charges. Real SMS delivery is not verified without an actual configured account/sender/credit and a phone test. WhatsApp requires an official approved Twilio content template and credentials. The in-process delivery worker stores acceptance/unknown/revocation status, never includes clinical details, and does not automatically retry uncertain sends. Provider acceptance is not proof of delivery. Visit-reminder lead time is unset until configured; clinical intervals/thresholds and the daily fluid-period start require medical authorization. Uploads must use persistent private storage in a real deployment.
 
 `python -m scripts.care_backup backup <new-archive.hayah>` creates a password-encrypted PostgreSQL/document archive. Supply the encryption password privately via a prompt or `CARE_BACKUP_PASSWORD`. Add `--container hayah-phase1-pg` for the local Docker database. Restore is deliberately restricted to a separate empty database whose name contains `test`; it never overwrites existing tables. Preserve the encryption password separately from the archive.
 
-See the current dated section of [REPORT.md](REPORT.md) and [HOW_TO_OPEN_AND_DEPLOY.md](HOW_TO_OPEN_AND_DEPLOY.md) for verification and delivery limitations. The Phase 1 notes below are historical and do not describe the new extension.
+The latest isolated regression suite passed 103 tests; frontend syntax and care-control references also passed. Interactive browser golden paths and actual SMS delivery remain unverified. A separate populated synthetic review is running locally on port 8001, not on the development database. See the current dated section of [REPORT.md](REPORT.md) and [HOW_TO_OPEN_AND_DEPLOY.md](HOW_TO_OPEN_AND_DEPLOY.md) for opening steps, private/synthetic account distinctions and deployment limitations. The Phase 1 notes below are historical and do not describe the new extension.
 
 ## Phase 1
 

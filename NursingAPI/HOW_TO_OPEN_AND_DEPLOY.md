@@ -1,96 +1,93 @@
-# Open, configure, and share the website
+# Open and review Hayah Care — 20 December 2026
 
-## Current patient-care extension — 20 December 2026
+## Your actual development site
 
-Work only from `C:\Users\TEBA\Downloads\NursingZone\HayahCare_phase1\NursingAPI`. Start one server, which serves the website, administration dashboard and care portal together:
+Work only in `C:\Users\TEBA\Downloads\NursingZone\HayahCare_phase1\NursingAPI`.
+
+The unified server is running at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). It serves the public website, administration and care portal from the same origin, using the authorized `hayah_phase1_dev` database. Do not start another server on this port.
+
+If the server has stopped, run this in PowerShell:
 
 ```powershell
 Set-Location "C:\Users\TEBA\Downloads\NursingZone\HayahCare_phase1\NursingAPI"
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000/`, `http://127.0.0.1:8000/admin.html`, and `http://127.0.0.1:8000/care.html`. Administration signs in through the existing admin page, then selects **ملفات المرضى** and **المتابعة بحساب الإدارة**. Nurse/family/doctor/therapist accounts sign in through the care portal. Only administration creates these accounts and grants patient access. One active designated family member is allowed, with documented consent; revocation takes effect immediately. Keep generated credentials in the ignored private `var` directory, not in frontend files or Git. Local `.local` email identifiers are login names, not newly created email inboxes.
+Keep PostgreSQL and Redis running. [Health](http://127.0.0.1:8000/health) should report `status: ok`, `database: true`, `redis: true`. Do not run migrations, seeds, tests, TRUNCATE or Redis flush against the development/live database. The original `.env` must not be changed.
 
-The version verified on 20 December 2026 uses the authorized `hayah_phase1_dev` database. The private login and backup-password file is `var/care-credentials-20261220T125746.env`; administration uses `admin@hayah-care.local` and the nurse uses `nurse@hayah-care.local`. Read passwords locally from that ignored file, not from synthetic test accounts. The nurse currently has no patient grants. The pre-migration encrypted archive is `var/before-patient-care-20261220T125746.hayah`. The original `.env` was not changed.
+## Three main interfaces
 
-Do not start a second server on port 8000 if a preview is already running. A synthetic preview and the real development database are separate; credentials created for one do not log into the other. The current report identifies which server/database was actually verified.
+### 1. Administration
 
-For a free synthetic preview, the repository includes `render.yaml`. Supply separate hosted PostgreSQL/Redis URLs, a public HTTPS CORS origin, and a new production secret. Run reviewed migrations with the migration-owner connection before starting the API. Do not expose local PostgreSQL/Redis ports. The unified server avoids a separate frontend API-origin configuration.
+Open [administration](http://127.0.0.1:8000/admin.html). Use the existing private login, then select **ملفات المرضى**. The valid administration session opens care administration automatically.
 
-**Free-hosting limitation:** Render free services lose local uploads on restart/redeploy and spin down after inactivity; free PostgreSQL expires after 30 days. Do not use this setup for real patient documents or dependable reminders. Production requires persistent private document storage, reliable background processing, backups, and an approved retention policy. No provider deployment is claimed merely because this configuration exists.
+The ignored private file `var/care-credentials-20261220T125746.env` contains the local administration/nurse passwords and backup password. Administration's login identifier is `admin@hayah-care.local`; nursing's is `nurse@hayah-care.local`. These are login identifiers, not newly created email inboxes. Open the file locally; never paste its contents into chat, Git or screenshots.
 
-Cloudflare's static frontend must point to an actual public HTTPS API or proxy `/api` to that API; it must never point to a visitor's `127.0.0.1`. Cloudflare Python Workers support FastAPI, but their package runtime differs from CPython; this app's binary database/image/encryption packages, private filesystem and ongoing worker have not been ported or verified there. Publishing only the static frontend is not a backend deployment.
+1. Select **إضافة مريض** and enter the name, age, medical history and current condition. The new record opens automatically.
+2. Select **إسناد الحسابات**. Choose the patient in the account screen, then find the existing nurse or create an individual account.
+3. Open **تعديل صلاحية المريض** on that account. Select the actual permissions and save. For patient/family access, document the consent reference and time; only one designated family member can be active.
+4. In **العلاجات**, enter the authorized treatment, dose, route, exact dose times, dates, prescribing doctor and authorization reference. Do not invent orders or monitoring thresholds.
+5. In **جدول التمريض**, assign a nurse who already has patient access. A shift lasts 12 hours; overlapping assignments are rejected.
+6. Review submitted daily/handover reports. Use **اعتماد للأسرة**, with a reason, only when authorized. Corrected reports need fresh approval.
 
-SMS credentials are absent until supplied privately for Twilio or an approved gateway webhook. WhatsApp requires an official approved non-sensitive content template and provider credentials. No clinical details should be placed in that template. Do not use an unofficial WhatsApp session/bot. Optional visit-reminder timing remains unset until approved/configured. Check the care portal's administration notification status before expecting external messages.
+Creating an account alone does not grant patient access. No real patient has been fabricated or assigned to the provisioned development nurse.
 
-References: [Render free-service limits](https://render.com/docs/free), [Cloudflare Python Workers](https://developers.cloudflare.com/workers/languages/python/), [supported Python package formats](https://developers.cloudflare.com/workers/languages/python/packages).
+### 2. Nursing
 
-The instructions below are retained as historical guidance for the older standalone frontend.
+Open [nursing](http://127.0.0.1:8000/care.html?view=nurse) and sign in with the private nurse account. Refresh after administration grants patient access.
 
-This guide is for Windows PowerShell and the `NursingAPI` folder. The website and dashboard are separate pages in the same frontend. The database and Redis URLs belong in `NursingAPI/.env` locally or in the backend host's secret settings after deployment. Do not paste credentials into chat, screenshots, frontend files, Git, or the client preview.
+- The home screen shows assigned patients, reports and upcoming shifts. Open the patient record.
+- **العلاجات** shows the prescribed orders and a 24-hour dose schedule. Select its reporting start; an ongoing assigned shift can supply that start. After administering a prescribed dose, press **Done · تم الإعطاء**. Recorded doses show the recorder/time. Not-given/delayed doses require a reason; corrections preserve the original.
+- **التقرير اليومي** and **تسليم الوردية** submit nursing sheets to administration. Family visibility still requires administration approval.
+- **العلامات الحيوية** records blood pressure, glucose, heart/respiratory rates and other observations.
+- **خريطة السوائل** shows 24 hourly rows, intake/output in mL and the intake-minus-output total. Choose an explicit reporting start unless an authorized care plan already defines it. **—** means unrecorded, not zero. Totals include recorded amounts only.
 
-## Open it on this computer
+### 3. Patient / family
 
-The frontend was opened during this review at [`http://localhost:3000/`](http://localhost:3000/). The admin login page is [`http://localhost:3000/admin.html`](http://localhost:3000/admin.html).
+Open [patient/family](http://127.0.0.1:8000/care.html?view=family) with an administration-created, consented account. Only assigned permissions are visible: approved daily/handover reports, current prescribed treatments, nursing roster, fluid/vital summaries, private approved results and service/visit requests. Raw measurements and internal administration notes remain private.
 
-If the browser says it cannot connect, start the API and frontend again in two separate PowerShell windows:
+## Populated synthetic preview on this computer
 
-1. Open PowerShell and run:
+A separate preview server is running at [http://127.0.0.1:8001/care.html](http://127.0.0.1:8001/care.html), using a separate database whose name contains `test` and Redis DB 15. It contains a clearly labelled fake patient, assigned accounts, a medication schedule, a shift, nursing reports, vitals and fluid entries. It does not populate your development database. External messaging is disabled.
 
-   ```powershell
-   Set-Location "C:\Users\TEBA\Downloads\NursingZone\NursingAPI"
-   .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-   ```
+Synthetic preview logins only:
 
-2. Open a second PowerShell window and run:
+- Administration: `owner@preview.test` at [preview administration](http://127.0.0.1:8001/admin.html), then **ملفات المرضى**.
+- Nursing: `nurse@preview.test` at the preview care portal.
+- Family: `family@preview.test` at the preview care portal.
+- All three synthetic accounts use `CarePreviewPassword2026!`.
 
-   ```powershell
-   Set-Location "C:\Users\TEBA\Downloads\NursingZone\NursingAPI"
-   .\.venv\Scripts\python.exe -m http.server 3000 --bind 127.0.0.1 --directory frontend
-   ```
+These deliberately published test credentials must never be used for genuine care or a public production deployment. They do not work on port 8000. The preview server/database setup is local to this review and is not a production service or packaged deployment.
 
-3. Open `http://localhost:3000/`. To manage requests, open `http://localhost:3000/admin.html` and sign in with an owner/staff account.
+## Configure and test real SMS
 
-Keep the PostgreSQL and Redis services running. If the API window reports a connection error, check the local service status in pgAdmin/Docker Desktop and verify the corresponding URLs in `.env` locally without sharing them. Do not run Alembic or tests against the saved `Nursing_Zone` database.
+Software alone cannot supply a cellular sender or gateway credit. The server integration is implemented, but no actual gateway credentials/account or SIM hardware were supplied, so no real SMS was sent or delivery verified.
 
-## Configure database, Redis, and keys
+1. Sign in as the administration **owner**, open patient-care administration, then **إعداد SMS**.
+2. Select **تهيئة الإرسال** and choose **Twilio**. Enter the actual Account SID, Auth Token and SMS-enabled sender from your provider account; enter your administration notification phone. Egyptian local mobile numbers and explicit international `+` numbers are supported.
+3. Save. Credentials are written to the ignored private `var/care-notifications.json`, outside the public frontend, without changing the original `.env`. They are not returned to the browser or stored in audit payloads. Blank credential fields preserve existing values. Process environment settings take precedence; a hosting-level `SMS_PROVIDER` override must be removed or intentionally configured by the server operator before the portal can change the provider.
+4. Saving an enabled provider activates automatic notifications, including pending notifications to configured recipients, and can incur provider charges. Enter individual recipient phone numbers through **الحسابات والصلاحيات → بيانات الحساب ورقم الهاتف**.
+5. Select **إرسال SMS اختباري**, enter your own authorized recipient number, and explicitly approve one real message/provider charges. Check the phone. Provider acceptance is **not** proof of delivery; uncertain sends are not automatically retried. Owner tests are rate-limited.
+6. Optional visit-reminder timing remains unset unless you configure it. SMS messages are generic: clinical details stay in the authenticated portal.
 
-1. Keep the existing `.env` if it is already configured; never replace it with `.env.example`. Open it locally in VS Code. Do not send its values to anyone.
-2. `DATABASE_URL` must use the SQLAlchemy driver and the app database, for example `postgresql+psycopg://APP_USER:URL_ENCODED_PASSWORD@127.0.0.1:5432/APP_DATABASE`. Use a dedicated application role with only the needed database/table/sequence permissions. Do not run the web app as PostgreSQL `postgres`.
-3. `REDIS_URL` should point to the Redis service, for example `redis://:URL_ENCODED_PASSWORD@127.0.0.1:6379/0`. Use the password required by that Redis instance. Keep it bound to loopback for local use; do not expose Redis or PostgreSQL ports to the public internet.
-4. Put a unique random value of at least 32 characters in `SECRET_KEY`. Generate it with a password manager or a trusted local random generator, then save it directly in `.env`; never reuse a database password or publish the key.
-5. For local development, use `ENVIRONMENT=development` and `CORS_ORIGINS=http://localhost:3000`. Leave SMTP variables blank unless you intentionally set up email alerts. Save `.env`, then restart the API.
-6. For any public deployment, use separate production database/Redis credentials and a different strong key. Set `ENVIRONMENT=production`; `CORS_ORIGINS` must be the exact public HTTPS website origin. Do not use local URLs or wildcards there.
+Twilio account restrictions, sender capabilities, verified trial recipients, destination-country permissions and credit must be checked with the provider. Real delivery still needs a successful phone test.
 
-The URL shape matters: percent-encode reserved characters in URL usernames/passwords (for example `@` becomes `%40`). Keep the Postgres URL's driver prefix `postgresql+psycopg://`. The API URL must never appear in `frontend/config.js` with credentials in it; only its public base URL belongs there.
+An approved webhook gateway is also supported if its HTTPS endpoint/token are configured privately in the server environment, not by changing the original `.env`. Its adapter receives JSON containing `to`, `message`, and `sender`; a successful submission must return JSON with `accepted: true`. A 2xx response alone is not treated as acceptance. No SMS Misr endpoint or undocumented parameters were guessed.
 
-## Create or use an admin account
+Official WhatsApp requires a provider account and an approved non-sensitive content template, configured privately on the server. No unofficial WhatsApp bot/session is used.
 
-There is no default email or password and no public sign-up. The login screen uses the accounts stored in the database configured by the API's `DATABASE_URL`.
+## Sharing with the client
 
-If you have no owner account in the database you intend to use, create one from `NursingAPI` after confirming `.env` points to that exact database:
+`127.0.0.1` works only on this computer. The repository's `render.yaml` is a deployment blueprint, not evidence of a deployed backend. No new Cloudflare/public backend deployment is claimed: authenticated hosting access and hosted PostgreSQL/Redis/secrets were not available.
 
-```powershell
-Set-Location "C:\Users\TEBA\Downloads\NursingZone\NursingAPI"
-\.venv\Scripts\python.exe -m scripts.create_admin --email you@example.com --name "Your Name" --role owner
-```
+For a public synthetic review, supply separate hosted databases, a fresh production secret, an exact public HTTPS origin and reviewed migrations. Use the unified FastAPI service or a correctly configured HTTPS `/api` proxy; a static Cloudflare frontend alone cannot run the backend.
 
-The command prompts for a password; enter a unique password of at least 8 characters. Do not add `--password` because it can be saved in shell history. If the email already exists, the script stops instead of replacing its account. Then sign in at `http://localhost:3000/admin.html`. Use the dashboard's password-change page to update a password after signing in.
+Render free services sleep, lose local uploads after restart/redeploy, and free PostgreSQL expires after 30 days. Do not use that setup for real patient documents or dependable reminders. Production requires persistent private storage, reliable background processing, backups and approved privacy/retention policies.
 
-Do not guess credentials or reuse a sample test account. The isolated browser checks used temporary test accounts in a disposable database; they are not real admin credentials and cannot log into your real database.
+## Verification limits
 
-## Let a client review it
+Regression tests run only against isolated test PostgreSQL and Redis DB 15; both safety guards remain. JavaScript syntax and care markup/control references were checked. The local site's database/Redis health and existing private logins were verified.
 
-The client needs a public HTTPS URL; `localhost` only works on your computer. A safe preview uses a private Git repository, a static frontend host, a separate staging PostgreSQL database, and a separate Redis-compatible service. The detailed Render setup is in [`DEPLOY_CLIENT_PREVIEW.md`](DEPLOY_CLIENT_PREVIEW.md). It is a guide only; no deploy or Git push was performed.
+Qoder's Browser loaded the new login screen without console errors, but its surface remained hidden and native clicks/keyboard submission did not produce the expected UI changes. Interactive nursing/admin/family golden paths, mobile visual review and screenshots therefore remain **not verified**; API tests are not a substitute. See `REPORT.md` for the exact latest test result.
 
-At a high level:
-
-1. Create a private Git repository from `NursingAPI` after checking that `.env`, `.venv`, database dumps, and customer data are excluded.
-2. Create staging-only PostgreSQL and Redis/Key Value services. Do not connect the client's preview to the local `Nursing_Zone` data.
-3. Deploy the FastAPI service from the `NursingAPI` folder using `pip install -r requirements.txt`, start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, and health path `/health`.
-4. Add database, Redis, random secret, production environment, and exact CORS origin as private backend environment variables. Run Alembic against the new empty staging database once using its migration-owner URL; keep the web app's runtime DB role restricted.
-5. Deploy `frontend` as a static site. Set `frontend/config.js`'s `API_BASE_URL` to the API's public HTTPS base URL; keep `DRAFT_MODE: true` for review. Set `CORS_ORIGINS` to the static site's exact origin and redeploy the API.
-6. Verify the client's HTTPS site and its `/health` response, and submit only a clearly identified staging request. Preview links can be opened by anyone who receives them; publish no genuine customer data.
-7. Before production, get owner approval for prices, service areas, business contact details, hours, wording, and the social share image's final domain. Switch to `DRAFT_MODE: false` only after those values are confirmed. Rotate the PostgreSQL password shown in the supplied screenshot before putting that account or server on the internet.
-
-The `og:image` metadata currently contains `https://YOUR-DOMAIN/share.png`. Replace that placeholder with the real HTTPS image URL after choosing the final domain. The generated image can be rebuilt from `NursingAPI` with `python -m scripts.make_share_image` (Pillow is a development-only dependency).
+Sources: [Twilio Message resource](https://www.twilio.com/docs/messaging/api/message-resource), [message status tracking](https://www.twilio.com/docs/messaging/guides/track-outbound-message-status), [Render free limits](https://render.com/docs/free).

@@ -1,6 +1,10 @@
 import asyncio
 import base64
+import json
 import logging
+import os
+from pathlib import Path
+from threading import Lock
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -8,21 +12,57 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import or_, select
 
 from app.auth.models import AdminRole, AdminUser
-from app.core.config import settings
+from app.core.config import Settings, settings
+from app.core.domain_errors import DomainError
 from app.core.database import SessionLocal
 from app.core.rate_limit import hit
 from app.patient_care import repository as repo, service as svc
 from app.patient_care.models import CareAccount, CareAppointment, CareNotification, Patient, PatientAccess
-from app.service_requests.notifications import _send_sms
+from app.service_requests.notifications import _send_sms, _to_e164_eg
 
 logger = logging.getLogger(__name__)
 RETRYABLE = ('pending', 'not_configured', 'rate_limited')
+configuration_lock = Lock()
 
 
-def configuration():
+def save_configuration(data, actor_id):
+    with configuration_lock:
+        target = Path(settings.CARE_NOTIFICATION_CONFIG_FILE).resolve()
+        if target == Path('.env').resolve():
+            raise DomainError(422, 'PRIVATE_CONFIG_REQUIRED', 'Use a separate private messaging configuration file.')
+        names = {'SMS_PROVIDER', 'TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM_NUMBER', 'CARE_ADMIN_SMS_PHONES', 'CARE_VISIT_REMINDER_MINUTES'}
+        stored = json.loads(target.read_text(encoding='utf-8')) if target.exists() else {}
+        values = {name: value for name, value in stored.items() if name in names}
+        values['SMS_PROVIDER'] = data.provider
+        for name, value in [('TWILIO_ACCOUNT_SID', data.account_sid), ('TWILIO_AUTH_TOKEN', data.auth_token), ('TWILIO_FROM_NUMBER', data.from_number)]:
+            if value is not None:
+                values[name] = value.get_secret_value() if hasattr(value, 'get_secret_value') else value
+        if 'admin_phone' in data.model_fields_set:
+            phones = dict(values.get('CARE_ADMIN_SMS_PHONES', settings.CARE_ADMIN_SMS_PHONES))
+            phones[str(actor_id)] = _to_e164_eg(data.admin_phone) if data.admin_phone else ''
+            values['CARE_ADMIN_SMS_PHONES'] = phones
+        if 'visit_reminder_minutes' in data.model_fields_set:
+            values['CARE_VISIT_REMINDER_MINUTES'] = data.visit_reminder_minutes
+        current = Settings()
+        checked = Settings(**{**values, **{name: getattr(current, name) for name in names if name in os.environ}})
+        if checked.SMS_PROVIDER != data.provider:
+            raise DomainError(422, 'SERVER_MANAGED_PROVIDER', 'The SMS provider is controlled by the server environment.')
+        if data.provider == 'twilio' and not all((checked.TWILIO_ACCOUNT_SID, checked.TWILIO_AUTH_TOKEN, checked.TWILIO_FROM_NUMBER)):
+            raise DomainError(422, 'SMS_CONFIG_INCOMPLETE', 'Enter the Twilio account SID, authentication token and SMS-enabled sender number.')
+        if data.provider == 'webhook' and not checked.SMS_WEBHOOK_URL:
+            raise DomainError(422, 'GATEWAY_NOT_CONFIGURED', 'Configure the approved gateway URL privately on the server first.')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_suffix('.tmp')
+        temporary.write_text(json.dumps(values, ensure_ascii=False), encoding='utf-8')
+        os.replace(temporary, target)
+        for name in values:
+            setattr(settings, name, getattr(checked, name))
+
+
+def configuration(actor_id=None):
     sms = bool(settings.SMS_PROVIDER == 'twilio' and settings.TWILIO_ACCOUNT_SID and settings.TWILIO_AUTH_TOKEN and settings.TWILIO_FROM_NUMBER) or bool(settings.SMS_PROVIDER == 'webhook' and settings.SMS_WEBHOOK_URL)
     whatsapp = all((settings.WHATSAPP_ACCOUNT_SID, settings.WHATSAPP_AUTH_TOKEN, settings.WHATSAPP_FROM_NUMBER, settings.WHATSAPP_CONTENT_SID))
-    return {'worker_enabled': settings.CARE_NOTIFICATION_WORKER_ENABLED, 'sms_configured': sms, 'whatsapp_configured': whatsapp, 'visit_reminder_minutes': settings.CARE_VISIT_REMINDER_MINUTES}
+    return {'worker_enabled': settings.CARE_NOTIFICATION_WORKER_ENABLED, 'sms_configured': sms, 'whatsapp_configured': whatsapp, 'visit_reminder_minutes': settings.CARE_VISIT_REMINDER_MINUTES, 'provider': settings.SMS_PROVIDER, 'sender_configured': bool(settings.TWILIO_FROM_NUMBER), 'credentials_configured': bool(settings.TWILIO_ACCOUNT_SID and settings.TWILIO_AUTH_TOKEN), 'admin_phone': settings.CARE_ADMIN_SMS_PHONES.get(str(actor_id), '') if actor_id is not None else ''}
 
 
 def generic_message():
@@ -32,6 +72,7 @@ def generic_message():
 def send_whatsapp(phone):
     if not configuration()['whatsapp_configured']:
         return 'not_configured'
+    phone = _to_e164_eg(phone)
     if not phone:
         return 'missing_phone'
     allowed, _ = hit('rl:care:whatsapp:hour', settings.SMS_MAX_PER_HOUR, 3600)
@@ -43,7 +84,9 @@ def send_whatsapp(phone):
     request = urllib.request.Request(f'https://api.twilio.com/2010-04-01/Accounts/{settings.WHATSAPP_ACCOUNT_SID}/Messages.json', data=data, headers={'Authorization': 'Basic ' + credentials, 'Content-Type': 'application/x-www-form-urlencoded'}, method='POST')
     try:
         with urllib.request.urlopen(request, timeout=10) as response:
-            response.read()
+            result = json.loads(response.read())
+        if not result.get('sid') or result.get('error_code') or result.get('status') not in ('accepted', 'queued', 'sending', 'sent', 'delivered'):
+            return 'rejected'
         return 'accepted'
     except Exception as exc:
         logger.warning('WhatsApp submission outcome unknown (%s)', type(exc).__name__)
@@ -54,7 +97,7 @@ def recipient(db, row):
     kind, account_id = row.recipient.split(':')
     if kind == 'admin':
         account = db.get(AdminUser, int(account_id))
-        return bool(account and account.is_active and account.role in (AdminRole.owner, AdminRole.admin)), None
+        return bool(account and account.is_active and account.role in (AdminRole.owner, AdminRole.admin)), settings.CARE_ADMIN_SMS_PHONES.get(account_id)
     account = db.scalar(select(CareAccount).where(CareAccount.id == int(account_id)).with_for_update().execution_options(populate_existing=True))
     link = db.scalar(select(PatientAccess).where(PatientAccess.patient_id == row.patient_id, PatientAccess.account_id == int(account_id)).with_for_update().execution_options(populate_existing=True))
     valid = bool(account and account.is_active and link and link.is_active and svc.notification_permission(row.event) in link.permissions)
@@ -91,7 +134,7 @@ def deliver(db, notification_id, channel):
         status = send_whatsapp(phone)
     else:
         accepted, result = _send_sms(phone, generic_message())
-        status = 'accepted' if accepted else 'rate_limited' if result == 'RATE_LIMITED' else 'not_configured' if result in ('NOT_CONFIGURED', 'INCOMPLETE_CONFIG') else 'unknown'
+        status = 'accepted' if accepted else 'rate_limited' if result == 'RATE_LIMITED' else 'not_configured' if result in ('NOT_CONFIGURED', 'INCOMPLETE_CONFIG') else 'rejected' if result == 'PROVIDER_REJECTED' else 'missing_phone' if result in ('MISSING_PHONE', 'INVALID_PHONE') else 'unknown'
     setattr(row, field, status)
     db.commit()
 

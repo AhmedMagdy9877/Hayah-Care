@@ -1,6 +1,42 @@
 # Hayah Care implementation report
 
-## Patient-care extension — 20 December 2026
+## Revised three-interface workflow — 20 December 2026
+
+### What changed after the client transcript review
+
+- Reworked the same care portal around three main entry points: administration, nursing and patient/family. Existing doctor/therapist permissions remain within the same portal, not additional public dashboards.
+- Added role-specific home screens with assigned patients, recent/approval-pending reports, nursing shifts and visits. Administration has a visible create-patient → account → assignment/consent setup flow; its valid existing admin session opens care administration automatically.
+- Added account name/phone editing and an explicit patient selector for access assignment. An unassigned nurse now gets a clear explanation and refresh action instead of a blank generic patient viewer. No patient, consent or clinical order was fabricated in the development database.
+- Added one-click **Done** to the prescribed medication schedule, with recorded status, recorder/time and immutable corrections. Nursing quick actions open daily/handover sheets, vitals and fluid recording.
+- Split vitals and fluids into practical views. The fluid chart has 24 hourly table rows and an intake/output/net totals footer; unrecorded hours use **—**, and recorded zero amounts remain distinguishable. An explicit or medically authorized reporting start is still required.
+- Replaced the care styling with a compact responsive Arabic/English quiet workspace, clear selected-patient states, useful empty states and tables. Existing service administration remains linked.
+- Added owner-only private SMS configuration and an explicitly confirmed test-message action. Twilio credentials are never returned to the browser/audit payloads; the separate ignored JSON file does not change the original `.env`. Server environment settings retain priority. Account/admin phone updates requeue only missing-phone notifications, not unknown/accepted submissions.
+- Fixed international/Egyptian phone normalization and provider acknowledgement checks. Twilio requires a message SID and an accepted submission status; webhook adapters must return `accepted: true`. Known provider rejection is distinguished from uncertain transport outcomes. Acceptance remains distinct from actual delivery; unknown sends are never automatically retried.
+- Replaced the outdated opening instructions with the current local workflow, separate synthetic-preview credentials, SMS configuration/testing steps and explicit deployment limitations.
+
+### Verification of this revision
+
+```text
+103 passed, 1 warning in 49.50s
+StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.
+```
+
+The suite ran only on isolated `hayah_care_test_*` PostgreSQL and authenticated Redis DB 15. Both safety guards remain. New tests cover owner/non-owner SMS permissions, secret non-disclosure/private persistence/original-env preservation, server environment priority, explicit test-send confirmation, Twilio/webhook response handling, HTTP failure classification, WhatsApp normalization/acknowledgement, account phone updates, admin phone delivery, no retry of unknown messages, permission-filtered dashboards, report approval and hourly recorded-zero handling. No real provider request was made by these mocked transport tests.
+
+- All frontend scripts passed JavaScript syntax checks. All 32 constant care-control references matched the rewritten HTML.
+- The restarted actual development server on port 8000 returned healthy database/Redis status. Existing private admin/nurse logins were verified without displaying passwords; the nurse still has zero real patient grants. Automatic processing is enabled, but SMS remains unconfigured.
+- A separate synthetic preview on port 8001 uses a distinct test database and Redis DB 15, with external messaging disabled. Its authorized nurse API returned one assigned fake patient, two reports, one shift, one scheduled medication row and 24 fluid hours: intake 700 mL, output 400 mL, recorded net 300 mL. It did not seed the development database. This local review fixture is not included as a production deployment/seed service in the delivery archive.
+- Qoder Browser loaded the revised login screen without console errors and filled the synthetic login inputs. Its surface remained hidden; native language/login clicks and keyboard submission did not send the expected requests. Interactive admin/nurse/family golden paths, mobile visual review and screenshots remain **NOT VERIFIED**. No scripted click or alternative browser was used to bypass the hidden-surface restriction.
+
+### Remaining external prerequisites
+
+No real SMS/WhatsApp was sent or delivery verified: actual provider credentials, credit/sender activation or connected SIM hardware were not supplied. The owner can now configure/test SMS through the portal instead of editing the original `.env`; saving an enabled provider can activate pending notifications and incur provider charges. Provider acceptance is not proof of delivery.
+
+No new public backend or Cloudflare deployment is claimed. Hosting authentication and hosted PostgreSQL/Redis/secrets remain unavailable. The Render blueprint is synthetic-preview configuration only; it is not suitable for persistent patient documents or dependable reminders on its free tier.
+
+The section below records the previous delivery and its earlier 77-test result; it is not the latest revision's verification.
+
+## Previous patient-care delivery — 20 December 2026
 
 ### Scope delivered
 

@@ -3,6 +3,7 @@ import json
 import logging
 import smtplib
 import ssl
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -31,14 +32,16 @@ def _to_local_time(value: datetime) -> datetime:
 
 
 def _to_e164_eg(phone: str) -> str:
-    digits = "".join(ch for ch in (phone or "") if ch.isdigit())
-    if digits.startswith("0020"):
+    raw = (phone or '').strip()
+    digits = ''.join(ch for ch in raw if ch in '0123456789')
+    if digits.startswith('00'):
         digits = digits[2:]
-    elif digits.startswith("0") and len(digits) == 11:
-        digits = "20" + digits[1:]
-    elif not digits.startswith("20") and len(digits) == 10:
-        digits = "20" + digits
-    return "+" + digits
+    elif not raw.startswith('+'):
+        if digits.startswith('0') and len(digits) == 11:
+            digits = '20' + digits[1:]
+        elif len(digits) == 10:
+            digits = '20' + digits
+    return '+' + digits if 8 <= len(digits) <= 15 and not digits.startswith('0') else ''
 
 
 def send_new_request_email(
@@ -170,6 +173,8 @@ def _send_sms(phone: str, body: str) -> tuple[bool, str]:
         return False, "NOT_CONFIGURED"
     if not phone:
         return False, "MISSING_PHONE"
+    if not _to_e164_eg(phone):
+        return False, 'INVALID_PHONE'
 
     try:
         allowed_global, _ = hit("rl:notify:sms:hour", settings.SMS_MAX_PER_HOUR, 3600)
@@ -206,7 +211,9 @@ def _send_sms(phone: str, body: str) -> tuple[bool, str]:
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=10) as resp:
-                resp.read()
+                result = json.loads(resp.read())
+            if not result.get('sid') or result.get('error_code') or result.get('status') not in ('accepted', 'queued', 'sending', 'sent', 'delivered'):
+                return False, 'PROVIDER_REJECTED'
             return True, "twilio"
         elif provider == "webhook":
             if not settings.SMS_WEBHOOK_URL:
@@ -218,9 +225,17 @@ def _send_sms(phone: str, body: str) -> tuple[bool, str]:
             payload = json.dumps({"to": to_e164, "message": body, "sender": settings.SMS_BRAND_NAME}).encode("utf-8")
             req = urllib.request.Request(settings.SMS_WEBHOOK_URL, data=payload, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=10) as resp:
-                resp.read()
+                result = json.loads(resp.read())
+            if result.get('accepted') is not True:
+                return False, 'PROVIDER_REJECTED'
             return True, "webhook"
         return False, "UNKNOWN_PROVIDER"
+    except urllib.error.HTTPError as exc:
+        if exc.code == 429:
+            return False, 'RATE_LIMITED'
+        if exc.code in (400, 401, 403, 404, 422):
+            return False, 'PROVIDER_REJECTED'
+        return False, 'SEND_FAILED'
     except Exception as exc:
         # Never log phone numbers, tokens, credentials, or SMS content.
         logger.warning("SMS notification failed (%s)", type(exc).__name__)
