@@ -109,6 +109,9 @@
     if (isAdmin()) sessionStorage.removeItem("hayah_admin_token");
     document.body.classList.remove("family-mode", "nurse-mode", "admin-mode");
     const fnav = $("family-nav"); if (fnav) { fnav.hidden = true; fnav.replaceChildren(); }
+    const topWrap = $("top-patient-nav-wrap"), topNav = $("top-patient-nav");
+    if (topWrap) topWrap.hidden = true;
+    if (topNav) topNav.replaceChildren();
     token = null; actor = null; patientId = null; permissions = []; patients = []; accountRows = []; view = "dashboard";
     sessionStorage.removeItem(key); $("workspace").hidden = true; $("login").hidden = false; $("logout").hidden = true;
     const hp = $("header-user-pill"), hn = $("header-user-name"); if (hp) hp.hidden = true; if (hn) hn.textContent = "";
@@ -150,7 +153,9 @@
   function metric(container, label, value) { const box = node("div", t(label), "metric"); box.append(node("strong", value)); container.append(box); }
   function emptyState(container, title, description, ...actions) { const box = node("div", undefined, "empty-state"); box.append(node("h3", t(title)), node("p", t(description))); if (actions.length) buttons(box, ...actions); container.append(box); }
   async function renderDashboard() {
-    view = "dashboard"; page(roleTitle(), isAdmin() ? "admin_home_description" : "clinical_home_description"); $("workspace-breadcrumb").textContent = t("care_workspace"); const content = $("content"); content.replaceChildren(node("p", t("loading")));
+    view = "dashboard";
+    const tw = $("top-patient-nav-wrap"); if (tw) tw.hidden = true;
+    page(roleTitle(), isAdmin() ? "admin_home_description" : "clinical_home_description"); $("workspace-breadcrumb").textContent = t("care_workspace"); const content = $("content"); content.replaceChildren(node("p", t("loading")));
     const [data, overview] = await Promise.all([api("/dashboard"), isAdmin() ? api("/overview") : Promise.resolve(null)]), fragment = document.createDocumentFragment();
     const metrics = node("div", undefined, "metrics"); metric(metrics, isAdmin() ? "patients" : "assigned_patients", overview?.patients ?? data.patients.length); metric(metrics, isAdmin() ? "pending_approval" : "recent_reports", overview?.reports_waiting_approval ?? data.reports.length); metric(metrics, "upcoming_shifts", data.shifts.length); metric(metrics, isAdmin() ? "active_accounts" : "appointments", overview?.active_accounts ?? data.appointments.length); fragment.append(metrics);
     const card = section("care_activity", "home_table_description");
@@ -214,7 +219,10 @@
   async function render() {
     view = "patient";
     const fnav = $("family-nav");
+    const topWrap = $("top-patient-nav-wrap"), topNav = $("top-patient-nav"), topBar = $("top-patient-progress-bar");
     if (isFamily()) {
+      if (topWrap) topWrap.hidden = true;
+      if (topNav) topNav.replaceChildren();
       const fTitles = { overview: "family_tab_home", roster: "family_tab_roster", treatments: "family_tab_meds", vitals: "family_tab_summary", reports: "family_tab_reports", appointments: "family_tab_visits", documents: "family_tab_docs" };
       page(fTitles[activeTab] || "family_dashboard", "family_login_help", null);
       $("workspace-breadcrumb").textContent = t("family_dashboard");
@@ -247,16 +255,34 @@
     const titles = {overview:"patient_overview", treatments:"medication_screen", vitals:"vitals", fluids:"fluids", reports:"reports", roster:"roster", appointments:"appointments", documents:"documents", profile:"profile", audit:"audit"};
     page(titles[activeTab] || activeTab, `${activeTab}_description`, null); $("workspace-breadcrumb").textContent = t("medical_file"); const content = $("content"); content.replaceChildren(node("p", t("loading")));
     const p = patients.find(p => p.id === patientId), banner = node("div", undefined, "patient-banner"), identity = node("div", undefined, "patient-identity"), name = node("div"); name.append(node("h2", p?.full_name || `#${patientId}`), node("p", `${t("age")}: ${p?.age ?? "—"} · ${t("patient_record")} #${patientId}`)); identity.append(node("span", p?.full_name.slice(0, 1) || "—", "avatar"), name); const bannerActions = node("div", undefined, "header-actions"); bannerActions.append(action("back_to_patients", () => renderDashboard())); if (isAdmin()) bannerActions.append(action("assign_accounts", () => manageAccounts(true))); banner.append(identity, bannerActions); $("patient-banner").replaceChildren(banner); $("patient-banner").hidden = false;
-    const navigation = $("patient-navigation"); navigation.replaceChildren(); const names = ["overview", "vitals", "treatments", "fluids", "reports", "roster", "appointments", "documents", "profile", ...(isAdmin() ? ["audit"] : [])].filter(name => name === "overview" || name === "audit" || permissions.includes(permissionFor(name)));
-    names.forEach((name, idx) => { const button = action(titles[name] || name, () => openTab(name)); const step = node("span", String(idx + 1), "nav-step-num"); button.prepend(step); button.classList.toggle("active", activeTab === name); button.setAttribute("aria-current", activeTab === name ? "page" : "false"); navigation.append(button); }); const pfn = $("patient-file-nav"); if (pfn) pfn.hidden = false; navigation.hidden = false;
+    const navigation = $("patient-navigation"); navigation.replaceChildren();
+    const names = ["overview", "vitals", "treatments", "fluids", "reports", "roster", "appointments", "documents", "profile", ...(isAdmin() ? ["audit"] : [])].filter(name => name === "overview" || name === "audit" || permissions.includes(permissionFor(name)));
+    names.forEach((name, idx) => { const button = action(titles[name] || name, () => openTab(name)); const step = node("span", String(idx + 1), "nav-step-num"); button.prepend(step); button.classList.toggle("active", activeTab === name); button.setAttribute("aria-current", activeTab === name ? "page" : "false"); navigation.append(button); });
+    const pfn = $("patient-file-nav"); if (pfn) pfn.hidden = true; navigation.hidden = true;
+    if (topWrap && topNav) {
+      topNav.replaceChildren();
+      names.forEach((name, idx) => {
+        const button = action(titles[name] || name, () => openTab(name));
+        const step = node("span", String(idx + 1), "nav-step-num");
+        button.prepend(step);
+        button.classList.toggle("active", activeTab === name);
+        button.setAttribute("aria-current", activeTab === name ? "page" : "false");
+        topNav.append(button);
+      });
+      const activeIdx = Math.max(0, names.indexOf(activeTab));
+      const pct = names.length ? Math.round(((activeIdx + 1) / names.length) * 100) : 100;
+      if (topBar) topBar.style.width = `${pct}%`;
+      topWrap.hidden = false;
+    }
     const body = node("div"), renderers = {overview:patientOverview, profile, treatments, vitals: body => monitoring(body, "vitals"), fluids: body => monitoring(body, "fluids"), reports, roster, appointments, documents, audit}; content.replaceChildren(body);
     try { if (renderers[activeTab]) await renderers[activeTab](body); } catch (e) { body.append(node("p", e.message, "warning")); }
   }
   async function familyHome(body) {
     const permitted = name => permissions.includes(name);
-    const [shifts, medRows, daily, handover, summary] = await Promise.all([
+    const [shifts, medRows, medLogs, daily, handover, summary] = await Promise.all([
       permitted("roster") ? api(path("shifts")) : [],
       permitted("treatments") ? api(path("treatments")) : [],
+      permitted("treatments") ? api(path("entries?kind=medication")).catch(() => []) : [],
       permitted("reports") ? api(path("entries?kind=daily")) : [],
       permitted("reports") ? api(path("entries?kind=handover")) : [],
       permitted("monitoring") ? api(path("summary?start=" + encodeURIComponent(fromTime(defaultCairoDayStart())))).catch(() => null) : null
@@ -313,6 +339,21 @@
       mCard.append(node("div", `${medRows.length} ${t("prescribed_orders")}`, "metric-value"));
       medRows.slice(0, 3).forEach(r => mCard.append(node("p", `${r.data.medication} · ${r.data.dose} (${r.data.scheduled_times.map(v => v.slice(0, 5)).join(" · ")})`)));
       if (!medRows.length) mCard.append(node("p", t("no_treatments"), "empty"));
+      if (medLogs && medLogs.length) {
+        const logWrap = node("div", undefined, "family-dose-log");
+        logWrap.append(node("h3", language === "ar" ? "آخر الجرعات المسجلة" : "Latest recorded doses"));
+        medLogs.slice().sort((a, b) => new Date(b.observed_at) - new Date(a.observed_at)).slice(0, 3).forEach(row => {
+          const snap = row.data.treatment_snapshot || medRows.find(r => r.id === row.data.treatment_id)?.data || {};
+          const item = node("div", undefined, "family-roster-row");
+          const left = node("div");
+          left.append(node("strong", snap.medication || t("medication")), node("small", `${localTime(row.observed_at)} · ${row.author_name || ""}`));
+          item.append(left, badge(row.data.status));
+          logWrap.append(item);
+        });
+        mCard.append(logWrap);
+      } else {
+        mCard.append(node("p", language === "ar" ? "لم تُعتمد جرعات مسجلة للعرض بعد — تظهر هنا فور اعتماد الإدارة." : "No approved dose records shared yet.", "muted"));
+      }
       buttons(mCard, action("family_tab_meds", () => openTab("treatments")));
       lowerGrid.append(mCard);
     }
@@ -422,6 +463,18 @@
         body.append(grid);
       }
       container.append(body);
+      const hist = section("administration_history", "approved_reports_only");
+      if (administrations.length) {
+        const hList = table(["medication", "scheduled_at", "status", "observed_at", "author_name", "reason"]);
+        administrations.slice().sort((a, b) => new Date(b.observed_at) - new Date(a.observed_at)).forEach(row => {
+          const snap = row.data.treatment_snapshot || rows.find(r => r.id === row.data.treatment_id)?.data || {};
+          cells(hList.body, [snap.medication || "—", localTime(row.data.scheduled_at), badge(row.data.status), localTime(row.observed_at), row.author_name || "—", row.data.reason || "—"]);
+        });
+        hist.append(hList.wrap);
+      } else {
+        hist.append(node("p", language === "ar" ? "لم تُعتمد جرعات مسجلة للعرض بعد — تظهر هنا فور إعطاء التمريض للجرعة واعتماد الإدارة." : "No approved dose records shared yet — they appear here once administered and approved.", "muted"));
+      }
+      container.append(hist);
       return;
     }
     const body = section("medication_screen", "treatments_description", ...(isAdmin() ? [openTabButton("add_prescription", () => openForm("treatments", treatmentFields, {}, d => api(path("treatments"), {method:"POST",body:saveTreatment(d)})), true)] : [])); container.append(body);
@@ -648,7 +701,7 @@
     }); listEmpty(list, rows);
   }
   async function manageAccounts(assign = false) {
-    view = "accounts"; page("accounts", "account_created_notice", "accounts"); $("workspace-breadcrumb").textContent = t("care_workspace"); const [accounts, allPatients] = await Promise.all([api("/accounts"), api("/patients")]); accountRows = accounts;
+    view = "accounts"; const tw = $("top-patient-nav-wrap"); if (tw) tw.hidden = true; page("accounts", "account_created_notice", "accounts"); $("workspace-breadcrumb").textContent = t("care_workspace"); const [accounts, allPatients] = await Promise.all([api("/accounts"), api("/patients")]); accountRows = accounts;
     const card = node("section", undefined, "card"), toolbar = node("div", undefined, "toolbar"), label = node("label", t("select_patient")), selector = node("select"); const placeholder = node("option", t("patient_context")); placeholder.value = ""; selector.append(placeholder);
     allPatients.forEach(p => { const option = node("option", p.full_name); option.value = p.id; selector.append(option); }); selector.value = patientId || ""; label.append(selector); toolbar.append(label); selector.onchange = async () => { patientId = Number(selector.value) || null; try { await manageAccounts(); } catch (e) { error(e); } };
     card.append(node("h2", t("accounts")), node("p", t("account_created_notice"), "notice"), toolbar, action("add", () => openForm("accounts", [field("username", "text", true), field("email", "email", false), field("full_name", "text", true), field("role", "select", true, ["nurse", "family", "patient", "doctor", "therapist"]), field("password", "password", true), field("phone", "tel")], {}, d => api("/accounts", { method: "POST", body: { ...d, username: d.username || null, email: d.email || null, phone: d.phone || null } }))));
@@ -663,7 +716,7 @@
     }); if (accountRows.length) card.append(list.wrap); else listEmpty(card,accountRows); $("content").replaceChildren(card); if (assign && !selector.value) selector.focus();
   }
   async function messagingSettings() {
-    view = "sms"; page("sms_settings", "sms_setup_help", "sms-settings"); $("workspace-breadcrumb").textContent = t("care_workspace"); const data = await api("/notification-settings"), card = node("section", undefined, "card"); card.append(node("h2", t("sms_settings")), node("p", t("sms_setup_help"), "notice"), node("p", t(data.sms_configured ? "sms_ready" : "sms_missing"), data.sms_configured ? "notice" : "warning"));
+    view = "sms"; const tw = $("top-patient-nav-wrap"); if (tw) tw.hidden = true; page("sms_settings", "sms_setup_help", "sms-settings"); $("workspace-breadcrumb").textContent = t("care_workspace"); const data = await api("/notification-settings"), card = node("section", undefined, "card"); card.append(node("h2", t("sms_settings")), node("p", t("sms_setup_help"), "notice"), node("p", t(data.sms_configured ? "sms_ready" : "sms_missing"), data.sms_configured ? "notice" : "warning"));
     const metrics = node("div", undefined, "metrics"); [["provider", data.provider || t("not_configured")], ["credentials_configured", data.credentials_configured ? t("activate") : t("not_configured")], ["sender_configured", data.sender_configured ? t("activate") : t("not_configured")], ["admin_phone", data.admin_phone || t("missing_phone")]].forEach(([name, value]) => metric(metrics, name, value)); card.append(metrics);
     if (data.can_configure) {
       card.append(action("configure", () => openForm("sms_settings", [field("provider", "select", false, [{ value: "twilio", label: "Twilio" }, { value: "webhook", label: "Webhook" }, { value: "", label: t("sms_disabled") }]), field("account_sid", "password"), field("auth_token", "password"), field("from_number", "tel"), field("admin_phone", "tel"), field("visit_reminder_minutes", "number")], { provider: data.provider, admin_phone: data.admin_phone, visit_reminder_minutes: data.visit_reminder_minutes }, d => { ["account_sid", "auth_token", "from_number"].forEach(k => { if (!d[k]) delete d[k]; }); d.admin_phone ||= null; return api("/notification-settings", { method: "PUT", body: d }); })));

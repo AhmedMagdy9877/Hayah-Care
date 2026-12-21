@@ -283,6 +283,13 @@ body.admin-page {
   border: 1px solid #d5d9fa !important;
   color: var(--aman-navy) !important;
   box-shadow: 0 4px 12px rgba(93, 106, 212, 0.12);
+  padding: 8px 16px !important;
+  min-height: 48px !important;
+  line-height: 1.45 !important;
+}
+.workspace-tools .actor small {
+  display: block;
+  line-height: 1.45 !important;
 }
 .workspace-tools .avatar {
   background: linear-gradient(135deg, #3c4db6, #5d6ad4) !important;
@@ -416,6 +423,93 @@ body.admin-page {
   margin-top: 6px;
   border-radius: 999px;
   background: linear-gradient(to left, #12c2bb 0%, #0ba7a3 36%, #dde8f2 36%, #dde8f2 100%);
+}
+
+/* ==========================================================================
+   HORIZONTAL 10-STEP NUMBERED PATIENT NAVIGATION (Matching Reference & Video)
+   ========================================================================== */
+.top-patient-nav-wrap {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #d5e5f2;
+  border-radius: 22px;
+  padding: 12px 14px 10px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(14, 58, 115, 0.06);
+  backdrop-filter: blur(8px);
+}
+.top-patient-nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  align-items: center;
+}
+.top-patient-nav button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #f0f5fc;
+  border: 1px solid #d8e4f2;
+  color: var(--aman-navy);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(14, 58, 115, 0.04);
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.top-patient-nav button:hover {
+  background: #e1f6f5;
+  border-color: var(--aman-teal);
+  transform: translateY(-1px);
+}
+.top-patient-nav button.active {
+  background: linear-gradient(125deg, #12c2bb 0%, #068999 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(11, 167, 163, 0.34);
+}
+.top-patient-nav .nav-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dce5f7;
+  color: var(--aman-navy);
+  display: inline-grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+.top-patient-nav button.active .nav-step-num {
+  background: #ffffff;
+  color: var(--aman-teal-deep);
+}
+.top-patient-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: #e2eaf3;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.top-patient-progress > div {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0ba7a3, #12c2bb, #5d6ad4);
+  transition: width 0.25s ease;
+}
+.family-dose-log {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #d5e4ee;
+}
+.family-dose-log h3 {
+  font-size: 13.5px;
+  margin: 0 0 8px;
+  color: var(--aman-navy);
 }
 
 /* Soft Login card matching Aman Care aesthetic */

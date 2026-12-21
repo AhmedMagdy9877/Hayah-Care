@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="care.css?v=10">
   <link rel="stylesheet" href="triage.css?v=2">
-  <link rel="stylesheet" href="aman-theme.css?v=4">
+  <link rel="stylesheet" href="aman-theme.css?v=6">
 </head>
 <body>
 <header class="app-header">
@@ -127,6 +127,10 @@
     </aside>
 
     <div class="workspace-main">
+      <div id="top-patient-nav-wrap" class="top-patient-nav-wrap" hidden>
+        <nav id="top-patient-nav" class="top-patient-nav" aria-label="Patient record steps"></nav>
+        <div class="top-patient-progress" aria-hidden="true"><div id="top-patient-progress-bar"></div></div>
+      </div>
       <div class="workspace-heading">
         <div>
           <p class="eyebrow" id="workspace-breadcrumb" data-label="care_workspace">رعاية المرضى</p>
@@ -184,6 +188,6 @@
 <script src="config.js"></script>
 <script src="cairo-time.js"></script>
 <script src="triage.js?v=1"></script>
-<script src="care.js?v=11"></script>
+<script src="care.js?v=13"></script>
 </body>
 </html>
