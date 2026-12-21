@@ -15,6 +15,19 @@ def account_by_email(db, email):
     return db.scalar(select(CareAccount).where(func.lower(CareAccount.email) == email.lower()))
 
 
+def account_by_username(db, username):
+    from sqlalchemy import func
+    return db.scalar(select(CareAccount).where(CareAccount.username.is_not(None), func.lower(CareAccount.username) == username.lower()))
+
+
+def account_by_login(db, identifier):
+    from sqlalchemy import func, or_
+    key = (identifier or '').strip().lower()
+    if not key:
+        return None
+    return db.scalar(select(CareAccount).where(or_(func.lower(CareAccount.email) == key, func.lower(CareAccount.username) == key)))
+
+
 def patient(db, patient_id, lock=False):
     statement = select(Patient).where(Patient.id == patient_id)
     if lock:

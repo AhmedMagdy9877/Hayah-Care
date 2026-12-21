@@ -127,7 +127,7 @@ def send_new_request_telegram(
     request_id: int | None = None,
 ) -> None:
     local_time = _to_local_time(created_at)
-    lines = ["📩 طلب جديد — حياة كير"]
+    lines = ["📩 طلب جديد — أمان كير (Aman Care)"]
     if request_id is not None:
         lines.append(f"رقم الطلب: #{request_id}")
     lines.extend([
@@ -151,7 +151,7 @@ def send_request_update_telegram(
 ) -> None:
     status_ar = STATUS_LABELS_AR.get(status_value, status_value)
     lines = [
-        f"🔔 {event_title} — حياة كير",
+        f"🔔 {event_title} — أمان كير (Aman Care)",
         f"رقم الطلب: #{request_id}",
         f"الحالة: {status_ar}",
         f"الخدمة: {service_title}",

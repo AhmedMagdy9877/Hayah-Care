@@ -66,7 +66,7 @@ def configuration(actor_id=None):
 
 
 def generic_message():
-    return 'حياة كير: يوجد إشعار جديد في حسابك. سجّل الدخول إلى بوابة حياة كير الآمنة للاطلاع على التفاصيل.'
+    return 'أمان كير (Aman Care): يوجد إشعار جديد في حسابك. سجّل الدخول إلى بوابة أمان كير الآمنة للاطلاع على التفاصيل.'
 
 
 def send_whatsapp(phone):

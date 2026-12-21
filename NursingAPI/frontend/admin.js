@@ -453,7 +453,7 @@
       syncQuickStatusUI();
       document.title = newCount
         ? `(${newCount}) طلبات جديدة — لوحة التحكم`
-        : "لوحة إدارة حياة كير";
+        : "لوحة إدارة أمان كير";
     } catch (error) { handleError(error); }
   }
 
@@ -576,13 +576,13 @@
     const statusLabel = labels[request.status] || request.status;
     const lines = ["مرحبًا " + (request.requester_name || "عميلنا العزيز") + "،"];
     if (request.status === "confirmed") {
-      lines.push(`تم تأكيد طلبك رقم #${request.id} من حياة كير ✅`);
+      lines.push(`تم تأكيد طلبك رقم #${request.id} من أمان كير ✅`);
     } else if (request.status === "cancelled") {
-      lines.push(`نعتذر، تم إلغاء طلبك رقم #${request.id} من حياة كير.`);
+      lines.push(`نعتذر، تم إلغاء طلبك رقم #${request.id} من أمان كير.`);
     } else if (request.status === "completed") {
-      lines.push(`شكرًا لاختيارك حياة كير! تم إتمام طلبك رقم #${request.id}. نتمنى لكم دوام الصحة.`);
+      lines.push(`شكرًا لاختيارك أمان كير! تم إتمام طلبك رقم #${request.id}. نتمنى لكم دوام الصحة.`);
     } else {
-      lines.push(`تحديث بخصوص طلبك رقم #${request.id} من حياة كير (الحالة: ${statusLabel}).`);
+      lines.push(`تحديث بخصوص طلبك رقم #${request.id} من أمان كير (الحالة: ${statusLabel}).`);
     }
     lines.push(`الخدمة: ${request.service_title_snapshot}`);
     if (request.staff_member && request.staff_member.display_name) {

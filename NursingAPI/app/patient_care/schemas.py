@@ -15,22 +15,34 @@ class Input(BaseModel):
 
 
 class AccountCreate(Input):
-    email: str = Field(min_length=5, max_length=254, pattern=r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+    email: str | None = Field(default=None, min_length=5, max_length=254, pattern=r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+    username: str | None = Field(default=None, pattern=r'^[A-Za-z0-9._-]{3,50}$')
     full_name: Short
     role: Role
     password: str = Field(min_length=12, max_length=128)
     phone: str | None = Field(default=None, pattern=r'^\+?[0-9]{10,15}$')
 
+    @model_validator(mode='after')
+    def identifier_required(self):
+        if not self.email and not self.username:
+            raise ValueError('Provide a username or an email address')
+        if self.username:
+            self.username = self.username.lower()
+        return self
+
 
 class AccountUpdate(Input):
     is_active: bool | None = None
     full_name: Short | None = None
+    username: str | None = Field(default=None, pattern=r'^[A-Za-z0-9._-]{3,50}$')
     phone: str | None = Field(default=None, pattern=r'^\+?[0-9]{10,15}$')
 
     @model_validator(mode='after')
     def changes(self):
         if not self.model_fields_set or ('is_active' in self.model_fields_set and self.is_active is None) or ('full_name' in self.model_fields_set and self.full_name is None):
             raise ValueError('Provide a valid account change')
+        if self.username:
+            self.username = self.username.lower()
         return self
 
 
@@ -307,6 +319,7 @@ class AppointmentDetails(Input):
     suspected_allergen: Short | None = None
     previous_reactions: Note = ''
     known_allergies: Note = ''
+    triage: dict | None = None
     emergency_acknowledged: bool
 
     @model_validator(mode='after')

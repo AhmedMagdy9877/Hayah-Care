@@ -23,18 +23,18 @@ from app.patient_care.dependencies import create_token, current_actor
 from app.patient_care.models import CareAccount, CareAppointment, CareAudit, CareDocument, CareEntry, CareNotification, CareShift, CareTreatment, Patient, PatientAccess
 
 router = APIRouter(prefix='/care', tags=['Patient care'])
-ACCOUNT_FIELDS = ['id', 'email', 'full_name', 'role', 'phone', 'is_active', 'created_at']
+ACCOUNT_FIELDS = ['id', 'email', 'username', 'full_name', 'role', 'phone', 'is_active', 'created_at']
 
 
 @router.post('/auth/login')
 def login(request: Request, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     import hashlib
     enforce('rl:care:login:ip:' + (request.client.host if request.client else 'unknown'), settings.LOGIN_RATE_LIMIT, settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS)
-    enforce('rl:care:login:' + hashlib.sha256(form.username.lower().encode()).hexdigest(), settings.LOGIN_RATE_LIMIT, settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS)
-    account = repo.account_by_email(db, form.username)
+    enforce('rl:care:login:' + hashlib.sha256(form.username.strip().lower().encode()).hexdigest(), settings.LOGIN_RATE_LIMIT, settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS)
+    account = repo.account_by_login(db, form.username)
     valid = verify_password(form.password, account.password_hash if account else DUMMY_HASH)
     if not account or not valid or not account.is_active:
-        raise DomainError(401, 'INVALID_CREDENTIALS', 'Incorrect email or password.')
+        raise DomainError(401, 'INVALID_CREDENTIALS', 'Incorrect username/email or password.')
     actor = {'key': f'care:{account.id}', 'name': account.full_name}
     svc.audit(db, actor, 'login', str(account.id))
     svc.commit(db)
@@ -165,7 +165,11 @@ def update_account(account_id: int, data: s.AccountUpdate, actor: dict = Depends
     row = db.get(CareAccount, account_id)
     if not row:
         raise DomainError(404, 'NOT_FOUND', 'Account not found.')
-    before = svc.serialize(row, ['is_active', 'full_name', 'phone'])
+    before = svc.serialize(row, ['is_active', 'full_name', 'username', 'phone'])
+    if 'username' in data.model_fields_set and data.username:
+        other = repo.account_by_username(db, data.username)
+        if other and other.id != row.id:
+            raise DomainError(409, 'USERNAME_EXISTS', 'This username already exists.')
     for name, value in data.model_dump(exclude_unset=True).items():
         setattr(row, name, value)
     if 'is_active' in data.model_fields_set:
@@ -175,7 +179,7 @@ def update_account(account_id: int, data: s.AccountUpdate, actor: dict = Depends
             column = getattr(CareNotification, channel + '_status')
             for notification in db.scalars(select(CareNotification).where(CareNotification.recipient == f'care:{account_id}', column == 'missing_phone')):
                 setattr(notification, channel + '_status', 'pending')
-    svc.audit(db, actor, 'account_update', str(account_id), before=before, after=svc.serialize(row, ['is_active', 'full_name', 'phone']))
+    svc.audit(db, actor, 'account_update', str(account_id), before=before, after=svc.serialize(row, ['is_active', 'full_name', 'username', 'phone']))
     svc.commit(db)
     return svc.serialize(row, ACCOUNT_FIELDS)
 

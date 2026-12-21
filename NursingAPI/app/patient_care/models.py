@@ -12,10 +12,13 @@ class CareAccount(Base):
     __tablename__ = "care_accounts"
     __table_args__ = (
         Index("uq_care_accounts_email", text("lower(email)"), unique=True),
+        Index("uq_care_accounts_username", text("lower(username)"), unique=True, postgresql_where=text("username IS NOT NULL")),
+        CheckConstraint("username IS NULL OR username ~ '^[A-Za-z0-9._-]{3,50}$'", name="username_format"),
         CheckConstraint("role IN ('patient','family','nurse','doctor','therapist')", name="role"),
     )
     id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
     email: Mapped[str] = mapped_column(Text)
+    username: Mapped[str | None] = mapped_column(Text)
     full_name: Mapped[str] = mapped_column(Text)
     role: Mapped[str] = mapped_column(Text)
     password_hash: Mapped[str] = mapped_column(Text)

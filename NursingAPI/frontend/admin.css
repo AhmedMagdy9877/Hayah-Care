@@ -1,10 +1,10 @@
-.admin-page{min-height:100vh;background:#F3F8F8;color:#17313D;font-family:var(--site-font-body,Tahoma,Arial,sans-serif)}
+.admin-page{min-height:100vh;background:#F3F8FC;color:#102D4E;font-family:"Cairo",Tahoma,Arial,sans-serif}
 .admin-page [hidden]{display:none!important}
-.admin-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(3%,calc((100% - 1160px)/2));background:linear-gradient(120deg,#123246,#0B4C58);color:#fff;box-shadow:0 4px 18px #081D2824}
+.admin-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(3%,calc((100% - 1160px)/2));background:linear-gradient(115deg,#0E3A73 0%,#0B6C94 58%,#0BA7A3 100%);color:#fff;box-shadow:0 4px 20px rgba(14,58,115,.22)}
 .admin-brand,.admin-account{display:flex;align-items:center;gap:10px}
 .admin-brand{text-decoration:none;font-weight:900;font-size:1.05rem;color:#fff}
-.brand-sub{font-weight:700;font-size:.78rem;color:#73E5D5;margin-right:4px}
-.admin-brand img{width:40px;height:40px;border-radius:11px;box-shadow:0 2px 8px #00000033}
+.brand-sub{font-weight:700;font-size:.78rem;color:#7AF0E7;margin-right:4px}
+.admin-brand img{width:42px;height:42px;border-radius:11px;background:#fff;padding:2px;box-shadow:0 3px 10px rgba(0,0,0,.22)}
 .header-link{background:#FFFFFF18;border-color:#FFFFFF38;color:#fff;text-decoration:none;font-size:.86rem;min-height:38px;padding:6px 12px}
 .header-link:hover{background:#FFFFFF2B;border-color:#73E5D5}
 .account-label{max-width:44vw;overflow-wrap:anywhere;color:#D7E9ED;font-size:.86rem}

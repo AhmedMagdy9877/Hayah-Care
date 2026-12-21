@@ -51,7 +51,7 @@ class Settings(BaseSettings):
     TWILIO_AUTH_TOKEN: str | None = None
     TWILIO_FROM_NUMBER: str | None = None
     SMS_MAX_PER_HOUR: int = Field(default=60, ge=1)
-    SMS_BRAND_NAME: str = "حياة كير"
+    SMS_BRAND_NAME: str = "أمان كير"
 
     CARE_UPLOAD_DIR: str = "var/care_uploads"
     CARE_UPLOAD_MAX_BYTES: int = Field(default=10 * 1024 * 1024, ge=1024, le=25 * 1024 * 1024)

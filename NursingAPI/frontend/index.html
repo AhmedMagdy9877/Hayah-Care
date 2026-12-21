@@ -3,27 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hayah Care | خدمات التمريض المنزلي بالفيوم</title>
-<meta name="description" content="خدمات تمريض منزلي ورعاية صحية أساسية داخل الفيوم، مع تنسيق مسبق للخدمة والموعد.">
-<meta name="theme-color" content="#123246">
+<title>أمان كير | Aman Care — خدمات التمريض والرعاية الصحية المنزلية</title>
+<meta name="description" content="أمان كير (Aman Care): رعاية تصنع الفرق — خدمات تمريض منزلي ورعاية صحية أساسية داخل الفيوم، مع تنسيق مسبق للخدمة والموعد.">
+<meta name="theme-color" content="#0e3a73">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="حياة كير | خدمات الرعاية المنزلية بالفيوم">
-<meta property="og:description" content="خدمات تمريض منزلي ورعاية صحية أساسية داخل الفيوم، مع تنسيق مسبق للخدمة والموعد.">
-<meta property="og:image" content="share.png">
+<meta property="og:title" content="أمان كير | Aman Care — خدمات التمريض والرعاية المنزلية">
+<meta property="og:description" content="رعاية تصنع الفرق — خدمات تمريض منزلي ورعاية صحية أساسية داخل الفيوم.">
+<meta property="og:image" content="share.png?v=4">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="حياة كير | خدمات الرعاية المنزلية بالفيوم">
-<meta name="twitter:description" content="خدمات تمريض منزلي ورعاية صحية أساسية داخل الفيوم، مع تنسيق مسبق للخدمة والموعد.">
-<meta name="twitter:image" content="share.png">
-<link rel="icon" type="image/png" href="favicon.png?v=2">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="styles.css?v=5">
+<meta name="twitter:title" content="أمان كير | Aman Care — خدمات التمريض والرعاية المنزلية">
+<meta name="twitter:description" content="رعاية تصنع الفرق — خدمات تمريض منزلي ورعاية صحية أساسية داخل الفيوم.">
+<meta name="twitter:image" content="share.png?v=4">
+<link rel="icon" type="image/png" href="favicon.png?v=4">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=6">
 <link rel="stylesheet" href="phase1.css">
+<link rel="stylesheet" href="triage.css?v=2">
 </head>
 <body>
 <div id="app">
 <header><div class="nav">
- <a class="logo" data-brand href="#home" aria-label="حياة كير الرئيسية" style="text-decoration:none"><img class="logo-mark" src="logo-mark.png?v=2" alt="" width="40" height="40"><span class="logo-text">حياة <span>كير</span></span></a>
+ <a class="logo" data-brand href="#home" aria-label="أمان كير الرئيسية" style="text-decoration:none"><img class="logo-mark" src="logo-mark.png?v=4" alt="أمان كير" width="42" height="42"><span class="logo-text">أمان <span>كير</span></span></a>
  <nav aria-label="القائمة الرئيسية"><a href="#home">الرئيسية</a><a href="#services">خدماتنا</a><a href="#pricing">الأسعار</a><a href="#request">اطلب خدمة</a><a href="#contact">تواصل معنا</a><a href="care.html?view=family">بوابة متابعة المريض</a></nav>
  <a class="btn" href="#request">اطلب زيارة منزلية</a>
 </div></header>
@@ -31,12 +35,12 @@
 <section class="hero" id="home"><div class="wrap hero-inner">
  <div><div class="eyebrow" id="heroEyebrow">خدمات تمريض منزلي • الفيوم</div>
   <h1 id="heroTitle">رعاية صحية أقرب ليك،<br>في راحة بيتك.</h1>
-  <p id="heroText">في حياة كير بنساعدك توصل لخدمات التمريض المنزلي والمتابعة الأساسية، مع احترام خصوصية المريض والتنسيق المسبق لاحتياجاته.</p>
-  <div class="hero-actions"><a class="btn" href="#request">📝 اطلب خدمة الآن</a><a class="btn outline" href="#services">استكشف خدماتنا</a></div>
+  <p id="heroText">في أمان كير بنساعدك توصل لخدمات التمريض المنزلي والرعاية الصحية الأساسية، مع احترام خصوصية المريض والتنسيق المسبق لاحتياجاته.</p>
+  <div class="hero-actions"><a class="btn" href="#request">📝 اطلب خدمة الآن</a><button class="btn outline" id="heroTriageBtn" type="button">👨‍⚕️ تقييم زيارة طبيب</button></div>
  </div>
  <div class="hero-visual" aria-label="رعاية تمريضية منزلية">
-  <div class="medical-mark"><img class="hero-logo" id="heroLogo" src="logo.webp?v=3" alt="حياة كير — Hayah Care" width="800" height="640" fetchpriority="high"></div>
-  <div class="visual-note">رعاية تمريضية منزلية بتنسيق مسبق<br><small style="font-weight:400">الخدمة حسب التوفر والتقييم المناسب للحالة</small></div>
+  <div class="medical-mark"><img class="hero-logo" id="heroLogo" src="logo.webp?v=4" alt="أمان كير — Aman Care: رعاية تصنع الفرق" width="800" height="800" fetchpriority="high"></div>
+  <div class="visual-note">رعاية تصنع الفرق · تنسيق مسبق<br><small style="font-weight:600;color:#4f6b7e">خدمات التمريض والرعاية الصحية المنزلية</small></div>
  </div>
 </div></section>
 <div class="wrap trust" id="trustRow" aria-label="مميزات الخدمة">
@@ -66,7 +70,7 @@
   <article class="service"><div class="service-icon">⚕️</div><h3>تركيب أنبوبة التغذية المعدية</h3><p>وضح نوع الأنبوب، وهل هو موجود بالفعل أم مطلوب تركيبه.</p><a class="service-link" href="care.html?view=family&amp;service=feeding_tube">طلب من حساب المتابعة ←</a></article>
   <article class="service"><div class="service-icon">🧪</div><h3>اختبار حساسية</h3><p>حدد نوع الاختبار والحساسية المشتبه بها في نموذج خاص.</p><a class="service-link" href="care.html?view=family&amp;service=allergy">طلب من حساب المتابعة ←</a></article>
   <article class="service"><div class="service-icon">🧰</div><h3>جهاز فاكيوم الجروح</h3><p>تفاصيل الجرح واستخدام الجهاز الحالي، مع رفع الصور بموافقة موثقة.</p><a class="service-link" href="care.html?view=family&amp;service=vac">طلب من حساب المتابعة ←</a></article>
-  <article class="service"><div class="service-icon">👨‍⚕️</div><h3>زيارة طبيب</h3><p>نموذج أسئلة للشكوى والأعراض والحالة الحالية لتنسيق الموعد.</p><a class="service-link" href="care.html?view=family&amp;service=doctor">طلب من حساب المتابعة ←</a></article>
+  <article class="service"><div class="service-icon">👨‍⚕️</div><h3>زيارة طبيب</h3><p>حدد مكان الألم والأعراض (صدر/قلب، بطن، عظام) لتوجيه الحالة بأمان وتجهيز الملخص للطبيب.</p><div style="display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:12px"><button type="button" class="btn" id="openDoctorTriage" style="width:100%;padding:8px 12px;font-size:.86rem">🩺 ابدأ تقييم الأعراض الآن</button><a class="service-link" style="padding-top:4px" href="care.html?view=family&amp;service=doctor">طلب من حساب المتابعة ←</a></div></article>
   <article class="service"><div class="service-icon">🩺</div><h3>علاج طبيعي</h3><p>طلب موعد ومتابعة الجلسات وتقارير التقدم حسب الصلاحيات.</p><a class="service-link" href="care.html?view=family&amp;service=physiotherapy">طلب من حساب المتابعة ←</a></article>
  </div>
  <p class="form-note" style="margin-top:16px">الطلب ليس حجزًا مؤكدًا. تُراجع الإدارة التفاصيل والتوفر والتكلفة قبل التأكيد. <a href="#contact">تواصل مع الإدارة</a> أو <a href="#request">استخدم النموذج السريع</a>.</p>
@@ -135,10 +139,11 @@
  <div class="notice" id="emergencyNotice" style="margin-top:22px"><strong>حالات الطوارئ:</strong> هذا الموقع ليس خدمة إسعاف أو طوارئ. عند وجود صعوبة شديدة في التنفس أو ألم صدر شديد أو فقدان وعي أو نزيف خطير، اطلب الإسعاف فورًا.</div>
 </div></section>
 </main>
-<footer><div class="wrap footer-inner"><div><div class="logo" data-brand><img class="logo-mark" src="logo-mark.png?v=2" alt="" width="40" height="40"><span class="logo-text">حياة <span>كير</span></span></div><p id="footerText">رعاية تمريضية منزلية — الفيوم</p></div><div><p id="footerCopy">© <span id="year"></span> حياة كير</p></div></div></footer>
+<footer><div class="wrap footer-inner"><div><div class="logo" data-brand><img class="logo-mark" src="logo-mark.png?v=4" alt="أمان كير" width="40" height="40"><span class="logo-text">أمان <span>كير</span></span></div><p id="footerText">أمان كير (Aman Care) — رعاية تصنع الفرق</p></div><div><p id="footerCopy">© <span id="year"></span> أمان كير — Aman Care</p></div></div></footer>
 </div>
 <dialog id="staffDialog" class="staff-dialog"><div id="staffDialogContent"></div><button id="closeStaffDialog" class="btn dark" type="button">إغلاق</button></dialog>
 <script src="config.js"></script>
-<script src="app.js?v=2"></script>
+<script src="triage.js?v=1"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

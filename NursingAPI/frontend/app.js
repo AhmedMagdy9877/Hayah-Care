@@ -652,7 +652,32 @@
    
        $("closeStaffDialog").addEventListener("click", () => $("staffDialog").close());
        $("waButton").addEventListener("click", () => openWhatsApp(""));
-   
+
+       const launchPublicTriage = () => {
+         if (!window.AmanTriage) return;
+         window.AmanTriage.open({
+           submitLabel: "استخدم الملخص في نموذج طلب الزيارة",
+           onComplete: (res) => {
+             const sel = $("service");
+             if (sel) {
+               const opt = [...sel.options].find(o => /طبيب/.test(o.textContent || ""));
+               if (opt) sel.value = opt.value;
+             }
+             const detailsEl = $("details");
+             if (detailsEl) detailsEl.value = res.summary.slice(0, 500);
+             const reqSec = document.getElementById("request");
+             if (reqSec) reqSec.scrollIntoView({ behavior: "smooth" });
+             if (res.stability === "deteriorating") {
+               showResult("error", "تنبيه طوارئ!", "بناءً على إجاباتك قد تكون الحالة طارئة — اتصل بالإسعاف 123 في مصر فورًا ولا تنتظر مراجعة الطلب.", res.summary);
+             }
+           }
+         });
+       };
+       const docTriageBtn = $("openDoctorTriage");
+       if (docTriageBtn) docTriageBtn.addEventListener("click", launchPublicTriage);
+       const heroTriageBtn = $("heroTriageBtn");
+       if (heroTriageBtn) heroTriageBtn.addEventListener("click", launchPublicTriage);
+
        loadContent();
      }
    

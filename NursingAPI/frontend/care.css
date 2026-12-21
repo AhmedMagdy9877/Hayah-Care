@@ -1,15 +1,16 @@
 :root {
-  --bg: #f1f6f7;
+  --bg: #f3f8fc;
   --surface: #ffffff;
-  --surface-alt: #f7fafb;
-  --navy: #123246;
-  --accent: #087f8c;
-  --accent-hover: #066974;
-  --accent-soft: #e6f5f4;
-  --accent-border: #b8e0dd;
-  --border: #dde6ea;
-  --text: #16303d;
-  --muted: #5d7480;
+  --surface-alt: #f5f9fc;
+  --navy: #0e3a73;
+  --accent: #0ba7a3;
+  --accent-hover: #088c88;
+  --accent-indigo: #5d6ad4;
+  --accent-soft: #e6f7f6;
+  --accent-border: #b3e5e2;
+  --border: #d7e4ee;
+  --text: #102d4e;
+  --muted: #587086;
   --ok-bg: #e7f6ee;
   --ok-text: #146c43;
   --ok-border: #b7e4c7;
@@ -19,18 +20,27 @@
   --danger-bg: #fdeceb;
   --danger-text: #a32a20;
   --danger-border: #f2c0bc;
-  --info-bg: #e8f1fb;
-  --info-text: #1c4e8a;
-  --info-border: #c2daf6;
-  --shadow-sm: 0 2px 8px rgba(18, 50, 70, 0.05);
-  --shadow-md: 0 10px 28px rgba(18, 50, 70, 0.08);
+  --info-bg: #eaf1fd;
+  --info-text: #1a4b8c;
+  --info-border: #c1d6f5;
+  --shadow-sm: 0 3px 12px rgba(14, 58, 115, 0.06);
+  --shadow-md: 0 12px 32px rgba(14, 58, 115, 0.11);
   font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
   color: var(--text);
   background: var(--bg);
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; font-size: 14px; line-height: 1.55; background: var(--bg); color: var(--text); }
+body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  background:
+    radial-gradient(460px 260px at 0% 100%, rgba(125, 112, 224, 0.12), transparent 70%),
+    radial-gradient(480px 260px at 100% 100%, rgba(11, 167, 163, 0.13), transparent 70%),
+    var(--bg);
+  color: var(--text);
+}
 [hidden] { display: none !important; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -95,41 +105,59 @@ p { margin: 6px 0; line-height: 1.65; }
 small, .muted { color: var(--muted); }
 .eyebrow { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .04em; margin: 0; text-transform: uppercase; }
 
-/* Header */
+/* Aman Care Wave Header (matching Image 3) */
 .app-header {
-  background: linear-gradient(120deg, #123246, #0b5663);
+  background:
+    radial-gradient(420px 120px at 18% 0%, rgba(110, 96, 224, 0.55), transparent 72%),
+    radial-gradient(460px 140px at 54% 100%, rgba(20, 200, 190, 0.48), transparent 70%),
+    linear-gradient(115deg, #0e3a73 0%, #0d6292 52%, #0ba7a3 100%);
   color: #fff;
-  height: 68px;
-  padding: 0 24px;
+  height: 76px;
+  padding: 0 26px;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   position: sticky;
   top: 0;
   z-index: 30;
-  box-shadow: 0 4px 16px rgba(10, 32, 46, 0.14);
+  box-shadow: 0 6px 22px rgba(14, 58, 115, 0.2);
 }
-.brand { display: flex; gap: 10px; align-items: center; color: #fff; font-size: 19px; font-weight: 800; white-space: nowrap; }
+.brand { display: flex; gap: 11px; align-items: center; color: #fff; font-size: 20px; font-weight: 800; white-space: nowrap; }
 .brand:hover { text-decoration: none; }
-.brand img { border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
-.brand small { display: block; font-size: 9px; letter-spacing: .16em; color: #82e3d9; font-weight: 700; margin-top: -2px; }
-.header-caption { color: #cbe1e6; font-size: 12.5px; font-weight: 600; }
+.brand img { border-radius: 12px; background: #fff; padding: 2px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+.brand small { display: block; font-size: 9.5px; letter-spacing: .08em; color: #8af4ec; font-weight: 700; margin-top: -2px; }
+.header-caption { color: #d7f0f5; font-size: 12.5px; font-weight: 600; }
 .header-actions { display: flex; gap: 8px; align-items: center; margin-inline-start: auto; flex-wrap: wrap; }
+.header-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  min-height: 38px;
+  border-radius: 999px;
+  background: rgba(9, 34, 68, 0.62);
+  border: 1px solid rgba(138, 244, 236, 0.35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
 .chip-btn, .chip-link {
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  background: rgba(255, 255, 255, 0.1);
+  min-height: 38px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(9, 34, 68, 0.45);
   color: #fff;
   font-size: 12.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
+  backdrop-filter: blur(6px);
 }
-.chip-btn:hover, .chip-link:hover { background: rgba(255, 255, 255, 0.2); border-color: #82e3d9; color: #fff; text-decoration: none; }
-.app-header .danger-ghost { color: #ffd4cf; border-color: rgba(255, 190, 180, 0.35); background: rgba(180, 35, 24, 0.18); }
-.app-header .danger-ghost:hover { background: rgba(180, 35, 24, 0.35); color: #fff; }
+.chip-btn:hover, .chip-link:hover { background: rgba(255, 255, 255, 0.22); border-color: #8af4ec; color: #fff; text-decoration: none; }
+.app-header .danger-ghost { color: #ffd9d4; border-color: rgba(255, 190, 180, 0.4); background: rgba(180, 35, 24, 0.28); }
+.app-header .danger-ghost:hover { background: rgba(180, 35, 24, 0.5); color: #fff; }
 
 /* Workspace shell */
 .workspace-frame { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: calc(100vh - 68px); }
@@ -276,26 +304,26 @@ small, .muted { color: var(--muted); }
 .section-heading p { color: var(--muted); font-size: 12.5px; margin: 2px 0 0; }
 .header-actions, .record-actions, .dialog-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-/* Patient top banner (MedScope style) */
+/* Patient top banner (Aman Care navy -> teal -> indigo wave style) */
 .patient-banner {
-  background: linear-gradient(120deg, #123246, #0d5360);
+  background: linear-gradient(115deg, #1b4b9c 0%, #0ba7a3 55%, #6567cf 100%);
   color: #fff;
-  padding: 16px 22px;
-  border-radius: 16px;
+  padding: 18px 24px;
+  border-radius: 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
   margin-bottom: 18px;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 12px 30px rgba(27, 75, 156, 0.22);
   flex-wrap: wrap;
 }
-.patient-banner .avatar { width: 48px; height: 48px; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 19px; border: 2px solid rgba(130, 227, 217, 0.5); }
+.patient-banner .avatar { width: 50px; height: 50px; background: rgba(255, 255, 255, 0.2); color: #fff; font-size: 20px; border: 2px solid rgba(154, 245, 238, 0.65); }
 .patient-identity { display: flex; gap: 14px; align-items: center; }
-.patient-identity h2 { font-size: 18px; margin: 0; color: #fff; }
-.patient-identity p { font-size: 12.5px; margin: 2px 0 0; color: #cce3e7; }
-.patient-banner button { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
-.patient-banner button:hover { background: rgba(255, 255, 255, 0.22); border-color: #82e3d9; color: #fff; }
+.patient-identity h2 { font-size: 19px; margin: 0; color: #fff; }
+.patient-identity p { font-size: 12.5px; margin: 2px 0 0; color: #e2f7f7; }
+.patient-banner button { background: rgba(255, 255, 255, 0.16); color: #fff; border-color: rgba(255, 255, 255, 0.38); border-radius: 999px; }
+.patient-banner button:hover { background: rgba(255, 255, 255, 0.28); border-color: #9af5ee; color: #fff; }
 
 /* KPI metrics strip (MedScope Photo #1) */
 .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 20px; }
@@ -456,7 +484,7 @@ dialog::backdrop { background: rgba(12, 34, 48, 0.55); }
 #editor-error { color: var(--danger-text); white-space: pre-wrap; font-size: 13px; font-weight: 700; }
 
 /* Login */
-.login-layout { max-width: 1120px; margin: 48px auto; padding: 0 24px; display: grid; grid-template-columns: 1.15fr .95fr; gap: 60px; align-items: center; }
+.login-layout { max-width: 1120px; margin: 26px auto 28px; padding: 0 24px; display: grid; grid-template-columns: 1.15fr .95fr; gap: 56px; align-items: center; }
 .login-intro h1 { font-size: clamp(28px, 3vw, 40px); line-height: 1.4; margin: 10px 0 12px; }
 .login-intro > p { color: var(--muted); font-size: 15px; max-width: 500px; }
 .login-features { display: grid; gap: 18px; margin-top: 28px; }
@@ -572,8 +600,24 @@ body.family-mode .patient-banner {
 .nurse-shift-strip small { color: var(--muted); font-size: 12.5px; }
 
 /* Body mode role indicator for Admin vs Nurse */
-body.admin-mode .patient-banner { background: linear-gradient(120deg, #123246, #1d4e68); }
-body.nurse-mode .patient-banner { background: linear-gradient(120deg, #0b5663, #087f8c); }
+body.admin-mode .patient-banner { background: linear-gradient(115deg, #0e3a73 0%, #1d5ca8 52%, #6567cf 100%); }
+body.nurse-mode .patient-banner { background: linear-gradient(115deg, #0b6e8a 0%, #0ba7a3 58%, #5d6ad4 100%); }
+.workspace-nav .active, .patient-navigation .active {
+  background: linear-gradient(120deg, #0ba7a3, #1784aa);
+  color: #fff;
+  border-color: transparent;
+  border-inline-start: 0;
+  border-radius: 999px;
+  font-weight: 800;
+  box-shadow: 0 5px 14px rgba(11, 167, 163, 0.26);
+}
+.patient-navigation .active .nav-step-num { background: rgba(255,255,255,0.28); color: #fff; }
+.family-nav button.active {
+  background: linear-gradient(120deg, #0ba7a3, #12878a);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(11, 167, 163, 0.24);
+}
 
 @media (max-width: 900px) {
   .family-hero-grid, .family-med-grid { grid-template-columns: 1fr; }

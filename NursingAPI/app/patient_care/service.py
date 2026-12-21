@@ -99,11 +99,15 @@ def notify(db, patient_id, event, event_key=None, extra=(), clinical_only=False)
 
 def create_account(db, actor, data):
     manager(actor)
-    if repo.account_by_email(db, data.email):
+    email = data.email or f"{data.username}@users.amancare.local"
+    if data.username and repo.account_by_username(db, data.username):
+        raise DomainError(409, 'USERNAME_EXISTS', 'This username already exists.')
+    if repo.account_by_email(db, email):
         raise DomainError(409, 'EMAIL_EXISTS', 'This account already exists.')
     values = data.model_dump(exclude={'password'})
+    values['email'] = email
     row = repo.add(db, CareAccount, **values, password_hash=hash_password(data.password))
-    audit(db, actor, 'create_account', str(row.id), after=serialize(row, ['id', 'email', 'full_name', 'role', 'is_active']))
+    audit(db, actor, 'create_account', str(row.id), after=serialize(row, ['id', 'email', 'username', 'full_name', 'role', 'is_active']))
     commit(db)
     return row
 
