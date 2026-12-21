@@ -560,14 +560,35 @@
          return;
        }
    
+       const wantsAccount = Boolean($("createAccountOpt") && $("createAccountOpt").checked);
+       const signupUser = wantsAccount && $("signupUsername") ? $("signupUsername").value.trim() : "";
+       const signupPass = wantsAccount && $("signupPassword") ? $("signupPassword").value : "";
+       if (wantsAccount && (!signupUser || signupPass.length < 8)) {
+         showResult("error", "بيانات الحساب الاختياري ناقصة.", "اكتب اسم مستخدم وكلمة مرور (8 أحرف على الأقل) أو أزل علامة إنشاء الحساب لإرسال الطلب فورًا بدون حساب.");
+         return;
+       }
+
        setSubmitting(true);
-   
+
        try {
          await api("/requests/", { method: "POST", body: payload });
-   
+         let accountNote = "";
+         if (wantsAccount) {
+           try {
+             await api("/care/auth/register", {
+               method: "POST",
+               body: { full_name: payload.name, phone: payload.phone, username: signupUser, password: signupPass }
+             });
+             accountNote = " كما تم إنشاء حساب متابعة المريض بنجاح باسم المستخدم (" + signupUser + ") — يمكنك الدخول الآن من بوابة متابعة المريض.";
+           } catch (regErr) {
+             accountNote = " (تم استلام طلب الخدمة بنجاح، لكن تعذر إنشاء الحساب الاختياري: " + (regErr.body?.message || "اسم المستخدم مستخدم بالفعل") + ".)";
+           }
+         }
+
          form.reset();
+         const optBox = $("optionalSignupBox"); if (optBox) optBox.hidden = true;
          showResult("ok", "تم استلام طلبك.",
-           "هنتواصل معاك لتأكيد التفاصيل والموعد. هذا ليس حجزًا مؤكدًا." +
+           "هنتواصل معاك لتأكيد التفاصيل والموعد. هذا ليس حجزًا مؤكدًا." + accountNote +
              (hasWhatsappNumber() ? " تقدر كمان تنسخ الملخص أو تبعته على واتساب." : ""),
            summary);
        } catch (err) {
@@ -677,6 +698,28 @@
        if (docTriageBtn) docTriageBtn.addEventListener("click", launchPublicTriage);
        const heroTriageBtn = $("heroTriageBtn");
        if (heroTriageBtn) heroTriageBtn.addEventListener("click", launchPublicTriage);
+
+       const optCheck = $("createAccountOpt"), optBox = $("optionalSignupBox");
+       if (optCheck && optBox) {
+         optCheck.addEventListener("change", () => { optBox.hidden = !optCheck.checked; });
+       }
+       document.querySelectorAll("[data-request-service]").forEach((btn) => {
+         btn.addEventListener("click", () => {
+           const label = btn.getAttribute("data-request-service") || "";
+           const sel = $("service");
+           let matched = false;
+           if (sel && label) {
+             const opt = [...sel.options].find(o => (o.textContent || "").includes(label));
+             if (opt) { sel.value = opt.value; matched = true; refreshQuote(); }
+           }
+           if (!matched) {
+             const dEl = $("details");
+             if (dEl && !dEl.value.includes(label)) dEl.value = ("طلب خدمة: " + label + (dEl.value ? "\n" + dEl.value : "")).slice(0, 500);
+           }
+           const reqSec = document.getElementById("request");
+           if (reqSec) reqSec.scrollIntoView({ behavior: "smooth" });
+         });
+       });
 
        loadContent();
      }

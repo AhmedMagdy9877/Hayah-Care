@@ -1,0 +1,547 @@
+/* ==========================================================================
+   Aman Care (أمان كير) — Shared Signature Wave Theme
+   Matches the exact client reference layout across ALL 3 interfaces:
+   1. Public site (index.html)
+   2. Admin dashboard (admin.html)
+   3. Care portal: Admin / Nurse / Family (care.html)
+   - Right (RTL start): pure crisp white zone cradling the Aman Care logo
+   - Left/Center (RTL end): deep navy -> vibrant teal -> soft lavender SVG wave
+     cradling dark navy glass pills (User ▾, Language, Home)
+   - Soft bottom corner waves (lavender left, teal right)
+   - Numbered pill navigation tabs + progress bar + ECG hero banner + gradient patient banner
+   ========================================================================== */
+
+:root {
+  --aman-navy: #0e3a73;
+  --aman-navy-dark: #092c5c;
+  --aman-teal: #0ba7a3;
+  --aman-teal-bright: #12c2bb;
+  --aman-teal-deep: #07838a;
+  --aman-indigo: #5d6ad4;
+  --aman-lavender: #8c92e8;
+  --aman-ice: #f5faff;
+  --aman-pill-bg: rgba(9, 44, 92, 0.78);
+  --aman-pill-border: rgba(255, 255, 255, 0.34);
+  --aman-wave-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='n' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%230d4b8c'/%3E%3Cstop offset='55%25' stop-color='%23092c5c'/%3E%3Cstop offset='100%25' stop-color='%230c4775'/%3E%3C/linearGradient%3E%3ClinearGradient id='t' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2316cfc6'/%3E%3Cstop offset='100%25' stop-color='%23088c99'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%237b7ee6'/%3E%3Cstop offset='100%25' stop-color='%23b5baf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='120' fill='%23ffffff'/%3E%3Cpath d='M0,104 C160,70 300,118 490,90 C650,66 790,108 980,120 L0,120 Z' fill='url(%23l)' opacity='0.46'/%3E%3Cpath d='M450,0 C550,76 680,114 910,120 C795,84 720,38 665,0 Z' fill='url(%23t)'/%3E%3Cpath d='M0,90 C120,60 250,104 400,82 C540,62 670,104 820,120 L780,0 L0,0 Z' fill='url(%23l)' opacity='0.58'/%3E%3Cpath d='M0,0 L740,0 C680,48 615,90 485,78 C360,67 285,96 165,76 C82,62 35,84 0,104 Z' fill='url(%23n)'/%3E%3Cpath d='M255,0 C350,46 440,76 555,66 C475,46 410,24 360,0 Z' fill='%230ec4bc' opacity='0.30'/%3E%3C/svg%3E");
+  --aman-corner-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 120'%3E%3Cpath d='M0,120 L0,20 C65,42 110,92 220,120 Z' fill='%237e84e6' opacity='0.45'/%3E%3Cpath d='M0,120 L0,52 C52,66 95,98 165,120 Z' fill='%235d6ad4' opacity='0.78'/%3E%3C/svg%3E");
+  --aman-corner-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 120'%3E%3Cpath d='M280,120 L280,18 C215,44 160,92 40,120 Z' fill='%2316cfc6' opacity='0.36'/%3E%3Cpath d='M280,120 L280,55 C235,72 195,96 125,120 Z' fill='%230ba7a3' opacity='0.72'/%3E%3C/svg%3E");
+  --aman-ecg-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 140' fill='none'%3E%3Cpath d='M130,118 C130,118 68,80 68,42 C68,22 84,8 104,8 C117,8 126,15 130,24 C134,15 143,8 156,8 C176,8 192,22 192,42 C192,80 130,118 130,118 Z' stroke='%230ba7a3' stroke-width='6' opacity='0.28'/%3E%3Cpath d='M42,64 L96,64 L110,34 L126,88 L142,46 L154,64 L218,64' stroke='%230ba7a3' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' opacity='0.48'/%3E%3C/svg%3E");
+}
+
+/* Soft corner wave ornaments on body (all 3 interfaces) */
+body,
+body.admin-page {
+  background-color: var(--aman-ice) !important;
+  background-image:
+    var(--aman-corner-left),
+    var(--aman-corner-right),
+    radial-gradient(520px 300px at 8% 4%, rgba(93, 106, 212, 0.08), transparent 72%),
+    radial-gradient(540px 300px at 92% 18%, rgba(11, 167, 163, 0.09), transparent 72%) !important;
+  background-position: left bottom, right bottom, left top, right top !important;
+  background-repeat: no-repeat !important;
+  background-size: 240px auto, 260px auto, auto, auto !important;
+  background-attachment: fixed, fixed, scroll, scroll !important;
+  font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif !important;
+}
+
+/* ==========================================================================
+   SIGNATURE WHITE-RIGHT -> LAYERED WAVE-LEFT HEADER (ALL 3 INTERFACES)
+   ========================================================================== */
+.app-header,
+.admin-header,
+#app > header {
+  background: #ffffff var(--aman-wave-svg) no-repeat left top / 100% 100% !important;
+  color: var(--aman-navy) !important;
+  min-height: 92px !important;
+  height: auto !important;
+  padding: 12px max(24px, calc((100% - 1340px) / 2)) 22px !important;
+  box-shadow: 0 8px 26px rgba(14, 58, 115, 0.08) !important;
+  border-bottom: 1px solid rgba(14, 58, 115, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+#app > header .nav {
+  width: 100%;
+  padding: 0;
+  gap: 14px;
+  align-items: center;
+}
+
+/* Right-side Logo sitting cleanly on a PURE WHITE zone (never touches dark wave!) */
+.app-header .brand,
+.admin-header .admin-brand,
+#app > header .logo {
+  color: var(--aman-navy) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-radius: 999px !important;
+  gap: 11px !important;
+  text-decoration: none !important;
+  padding: 5px 10px 5px 18px !important;
+  box-shadow: 0 4px 16px rgba(14, 58, 115, 0.08) !important;
+  border: 1px solid rgba(14, 58, 115, 0.06);
+  flex-shrink: 0;
+  white-space: nowrap !important;
+  position: relative;
+  z-index: 2;
+}
+.app-header .brand img,
+.admin-header .admin-brand img,
+#app > header .logo-mark {
+  width: 50px !important;
+  height: 50px !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.app-header .brand span,
+.admin-header .admin-brand span,
+#app > header .logo .logo-text {
+  color: var(--aman-navy) !important;
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  line-height: 1.15;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+}
+#app > header .logo .logo-text span {
+  color: var(--aman-teal) !important;
+}
+.app-header .brand small,
+.admin-header .admin-brand .brand-sub {
+  display: block !important;
+  color: #365778 !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  margin-top: 2px !important;
+  margin-right: 0 !important;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+}
+
+/* Hide redundant middle caption so the wave breathes cleanly like the reference */
+.app-header .header-caption {
+  display: none !important;
+}
+
+/* Left-side Dark Navy Glass Pills sitting ON the navy wave */
+.app-header .header-actions,
+.admin-header .admin-account {
+  margin-inline-start: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  flex-wrap: wrap;
+}
+
+.app-header .header-user-pill,
+.app-header .chip-btn,
+.app-header .chip-link,
+.admin-header .header-link,
+.admin-header #logoutButton,
+#app > header nav a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 40px !important;
+  padding: 6px 17px !important;
+  border-radius: 999px !important;
+  background: var(--aman-pill-bg) !important;
+  border: 1.5px solid var(--aman-pill-border) !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  box-shadow: 0 5px 16px rgba(6, 26, 56, 0.24) !important;
+  backdrop-filter: blur(8px);
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  white-space: nowrap;
+}
+
+.app-header .chip-btn:hover,
+.app-header .chip-link:hover,
+.admin-header .header-link:hover,
+.admin-header #logoutButton:hover,
+#app > header nav a:hover {
+  background: rgba(11, 167, 163, 0.92) !important;
+  border-color: #96f8f0 !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  text-decoration: none !important;
+}
+
+.app-header .header-user-pill {
+  padding-inline-start: 6px !important;
+  padding-inline-end: 16px !important;
+}
+.app-header .header-user-pill .user-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--aman-navy);
+  display: inline-grid;
+  place-items: center;
+  font-size: 14px;
+}
+.app-header .header-user-pill::after {
+  content: "▾";
+  font-size: 11px;
+  opacity: 0.85;
+  margin-inline-start: 2px;
+}
+
+.app-header .danger-ghost {
+  background: rgba(180, 35, 24, 0.82) !important;
+  border-color: rgba(255, 210, 205, 0.55) !important;
+  color: #fff !important;
+}
+.app-header .danger-ghost:hover {
+  background: #b42318 !important;
+}
+
+.admin-header .account-label:empty,
+.app-header .header-user-pill[hidden],
+.app-header .chip-btn[hidden],
+.app-header .chip-link[hidden],
+.admin-header .header-link[hidden],
+.admin-header #logoutButton[hidden],
+.app-header [hidden],
+.admin-header [hidden] {
+  display: none !important;
+}
+
+.admin-header .account-label {
+  background: var(--aman-pill-bg);
+  border: 1px solid var(--aman-pill-border);
+  color: #fff !important;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+#app > header nav {
+  gap: 8px !important;
+}
+#app > header .nav > .btn {
+  background: linear-gradient(120deg, #12c2bb, #0ba7a3) !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 6px 18px rgba(11, 167, 163, 0.34) !important;
+  min-height: 40px;
+  padding: 7px 18px;
+}
+
+/* ==========================================================================
+   CARE PORTAL — NUMBERED PILLS, ECG HERO CARD & GRADIENT PATIENT BANNER
+   ========================================================================== */
+.workspace-rail {
+  top: 92px !important;
+  height: calc(100vh - 92px) !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(8px);
+}
+
+/* Soft aqua/cyan hero heading banner with ECG heart watermark */
+.workspace-heading {
+  background:
+    var(--aman-ecg-bg) no-repeat left 18px center / 170px auto,
+    radial-gradient(360px 140px at 8% 90%, rgba(18, 194, 187, 0.24), transparent 72%),
+    radial-gradient(380px 150px at 78% 12%, rgba(93, 106, 212, 0.08), transparent 70%),
+    linear-gradient(110deg, #d7f5f4 0%, #eef9fb 52%, #f8fcff 100%) !important;
+  border: 1px solid #d1edf0 !important;
+  border-radius: 24px !important;
+  padding: 22px 26px !important;
+  box-shadow: 0 10px 28px rgba(14, 58, 115, 0.07) !important;
+  margin-bottom: 18px !important;
+}
+.workspace-heading h1 {
+  font-size: clamp(24px, 2.5vw, 34px) !important;
+  color: var(--aman-navy-dark) !important;
+}
+.workspace-heading .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aman-teal) !important;
+  font-size: 13px !important;
+}
+.workspace-heading .eyebrow::before {
+  content: "〰";
+  font-weight: 900;
+}
+.workspace-tools .actor {
+  background: #eceeff !important;
+  border: 1px solid #d5d9fa !important;
+  color: var(--aman-navy) !important;
+  box-shadow: 0 4px 12px rgba(93, 106, 212, 0.12);
+}
+.workspace-tools .avatar {
+  background: linear-gradient(135deg, #3c4db6, #5d6ad4) !important;
+  color: #fff !important;
+}
+.workspace-tools #refresh,
+.workspace-tools .notif-btn {
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+  box-shadow: 0 4px 14px rgba(14, 58, 115, 0.08);
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: #cfe4ec !important;
+}
+
+/* Signature Bold Gradient Patient Banner */
+.patient-banner {
+  background:
+    radial-gradient(360px 140px at 84% 50%, rgba(18, 194, 187, 0.65), transparent 65%),
+    radial-gradient(380px 180px at 14% 25%, rgba(120, 126, 232, 0.65), transparent 68%),
+    linear-gradient(108deg, #1b4e9e 0%, #0990a6 52%, #5a5cc6 100%) !important;
+  border-radius: 24px !important;
+  padding: 20px 26px !important;
+  box-shadow: 0 16px 34px rgba(19, 61, 132, 0.24) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.patient-banner .avatar {
+  width: 58px !important;
+  height: 58px !important;
+  background: #ffffff !important;
+  color: var(--aman-teal) !important;
+  border: 3px solid rgba(255, 255, 255, 0.6) !important;
+  font-size: 24px !important;
+  box-shadow: 0 6px 16px rgba(9, 44, 92, 0.22);
+}
+.patient-banner h2 {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+}
+.patient-banner button {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: 999px !important;
+  padding: 9px 20px !important;
+  backdrop-filter: blur(6px);
+}
+
+/* Numbered Pill Tabs (Login modes, Family Nav, Admin Nav) */
+.entry-options[hidden],
+.family-nav[hidden],
+.admin-nav[hidden] {
+  display: none !important;
+}
+.entry-options,
+.family-nav,
+.admin-nav {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 4px 0 12px !important;
+  display: flex !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+}
+.entry-options a,
+.family-nav button,
+.admin-nav .nav-button {
+  border-radius: 999px !important;
+  background: #eef3fb !important;
+  border: 1px solid #d9e4f2 !important;
+  color: var(--aman-navy) !important;
+  font-weight: 800 !important;
+  padding: 8px 18px !important;
+  min-height: 44px !important;
+  box-shadow: 0 3px 10px rgba(14, 58, 115, 0.05);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+.entry-options a:hover,
+.family-nav button:hover,
+.admin-nav .nav-button:hover {
+  background: #dff6f5 !important;
+  border-color: var(--aman-teal) !important;
+  transform: translateY(-1px);
+}
+.entry-options a.active,
+.family-nav button.active,
+.admin-nav .nav-button.active {
+  background: linear-gradient(125deg, #12c2bb 0%, #068999 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 20px rgba(11, 167, 163, 0.34) !important;
+}
+
+/* Numbered Circle inside Patient Sidebar Nav */
+.patient-navigation button {
+  border-radius: 999px !important;
+  background: #f0f5fc !important;
+  border: 1px solid #dce6f3 !important;
+  margin-bottom: 4px;
+}
+.patient-navigation button.active {
+  background: linear-gradient(125deg, #12c2bb 0%, #068999 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  border-inline-start: 0 !important;
+  box-shadow: 0 6px 16px rgba(11, 167, 163, 0.3) !important;
+}
+.patient-navigation .nav-step-num {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  background: #dde5f7 !important;
+  color: var(--aman-navy) !important;
+}
+.patient-navigation button.active .nav-step-num {
+  background: #ffffff !important;
+  color: var(--aman-teal-deep) !important;
+}
+
+/* Progress strip decoration under .admin-nav (no horizontal overflow) */
+.admin-nav {
+  position: relative;
+  margin-bottom: 22px !important;
+  overflow: visible !important;
+  scrollbar-width: none;
+}
+.admin-nav::-webkit-scrollbar { display: none; }
+.admin-nav::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to left, #12c2bb 0%, #0ba7a3 36%, #dde8f2 36%, #dde8f2 100%);
+}
+
+/* Soft Login card matching Aman Care aesthetic */
+.login.card,
+.login-panel {
+  border-radius: 26px !important;
+  border: 1px solid #d5e8ef !important;
+  box-shadow: 0 22px 54px rgba(14, 58, 115, 0.12) !important;
+}
+.primary,
+.admin-button.primary {
+  background: linear-gradient(125deg, #12c2bb 0%, #08909d 100%) !important;
+  border-color: transparent !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  box-shadow: 0 7px 18px rgba(11, 167, 163, 0.28) !important;
+}
+.primary:hover,
+.admin-button.primary:hover {
+  filter: brightness(1.04);
+}
+
+/* Public hero wave refinement */
+.hero {
+  background:
+    radial-gradient(560px 260px at 14% 22%, rgba(125, 130, 238, 0.52), transparent 68%),
+    radial-gradient(520px 280px at 78% 78%, rgba(18, 194, 187, 0.56), transparent 68%),
+    linear-gradient(122deg, #0b2f66 0%, #0a6b92 54%, #565fd0 100%) !important;
+}
+
+/* Responsive mobile / tablet refinement so white logo + pills NEVER overlap */
+@media (max-width: 960px) {
+  .app-header,
+  .admin-header,
+  #app > header {
+    background: #ffffff var(--aman-wave-svg) no-repeat left top / 160% 100% !important;
+    padding: 10px 14px 16px !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .app-header .brand,
+  .admin-header .admin-brand,
+  #app > header .logo {
+    padding: 4px 8px 4px 14px !important;
+  }
+  .app-header .brand img,
+  .admin-header .admin-brand img,
+  #app > header .logo-mark {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .app-header .brand span,
+  .admin-header .admin-brand span,
+  #app > header .logo .logo-text {
+    font-size: 17px !important;
+  }
+  .app-header .brand small,
+  .admin-header .admin-brand .brand-sub {
+    font-size: 9.5px !important;
+  }
+  .app-header .chip-btn,
+  .app-header .chip-link,
+  .admin-header .header-link,
+  #app > header nav a {
+    min-height: 34px !important;
+    padding: 4px 11px !important;
+    font-size: 11.5px !important;
+  }
+  .workspace-rail {
+    top: auto !important;
+    height: auto !important;
+  }
+}
+
+/* Optional signup box styling inside public request form & family portal */
+.optional-signup-box {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1.5px solid #c6e5e4;
+  background: #f0faf9;
+  display: grid;
+  gap: 10px;
+}
+.optional-signup-box .signup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 620px) {
+  .optional-signup-box .signup-grid { grid-template-columns: 1fr; }
+}
+.signup-toggle-link {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1.5px dashed #0ba7a3;
+  background: #eefaf9;
+  color: #0b6e6c;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: center;
+}
+.signup-toggle-link:hover { background: #dcf5f3; }
+
+/* LTR flip so the white logo area stays on the logical start side */
+html[dir="ltr"] .app-header,
+html[dir="ltr"] .admin-header,
+html[dir="ltr"] #app > header {
+  background: #ffffff !important;
+}
+html[dir="ltr"] .app-header::before,
+html[dir="ltr"] .admin-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--aman-wave-svg) no-repeat left top / 100% 100%;
+  transform: scaleX(-1);
+  pointer-events: none;
+  z-index: 0;
+}
+html[dir="ltr"] .app-header > *,
+html[dir="ltr"] .admin-header > * {
+  position: relative;
+  z-index: 1;
+}

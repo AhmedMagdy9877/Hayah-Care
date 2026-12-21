@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="care.css?v=10">
   <link rel="stylesheet" href="triage.css?v=2">
+  <link rel="stylesheet" href="aman-theme.css?v=4">
 </head>
 <body>
 <header class="app-header">
@@ -62,10 +63,9 @@
       <p class="eyebrow" data-label="private_access">دخول خاص وآمن</p>
       <h2 id="login-title" data-label="portal">بوابة الرعاية</h2>
       <p id="login-description" class="muted" data-label="admin_created">الحسابات تنشئها الإدارة فقط. لاستعادة الحساب تواصل مع الإدارة.</p>
-      <nav class="entry-options" aria-label="Login interface">
-        <a data-login-mode="admin" href="care.html?view=admin" data-label="administration">الإدارة</a>
-        <a data-login-mode="nurse" href="care.html?view=nurse" data-label="nurse">التمريض</a>
-        <a data-login-mode="family" href="care.html?view=family" data-label="patient_family">المريض / الأسرة</a>
+      <nav class="entry-options" aria-label="Login interface" id="login-mode-tabs" hidden>
+        <a data-login-mode="staff" href="care.html?view=staff" data-label="staff_portal">الإدارة والتمريض</a>
+        <a data-login-mode="family" href="care.html" data-label="patient_family">المريض / الأسرة</a>
       </nav>
       <p id="login-message" role="alert" aria-live="polite"></p>
       <form id="login-form">
@@ -73,8 +73,19 @@
         <label><span data-label="password">كلمة المرور</span><input name="password" type="password" autocomplete="current-password" required></label>
         <button class="primary wide-btn" data-label="login" type="submit">دخول</button>
       </form>
+      <button id="toggle-register" class="signup-toggle-link" type="button" hidden>مستخدم جديد؟ إنشاء حساب للمريض / الأسرة (اختياري)</button>
+      <form id="register-form" class="optional-signup-box" hidden>
+        <p style="margin:0;font-size:.86rem;font-weight:700;color:#0e3a73">إنشاء حساب متابعة (اختياري تمامًا — يمكنك طلب أي خدمة من الموقع بدون حساب)</p>
+        <label><span>الاسم الكامل *</span><input name="full_name" type="text" required autocomplete="name" placeholder="اسم المريض أو ولي الأمر"></label>
+        <label><span>رقم الموبايل *</span><input name="phone" type="tel" required autocomplete="tel" placeholder="01012345678"></label>
+        <label><span>اسم المستخدم (Username) *</span><input name="username" type="text" required pattern="[A-Za-z0-9._-]{3,50}" placeholder="مثال: ahmed.ali"></label>
+        <label><span>البريد الإلكتروني (اختياري)</span><input name="email" type="email" autocomplete="email" placeholder="اختياري"></label>
+        <label><span>كلمة المرور (8 أحرف على الأقل) *</span><input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+        <button class="primary wide-btn" type="submit">إنشاء الحساب والدخول</button>
+        <button id="cancel-register" type="button" style="width:100%">لديك حساب بالفعل؟ العودة لتسجيل الدخول</button>
+      </form>
       <button id="admin-session" class="wide-btn" type="button" hidden data-label="continue_admin">المتابعة بحساب الإدارة</button>
-      <p class="login-privacy" data-label="privacy_note">المعلومات الطبية خاصة. يظهر لك فقط ما تسمح به صلاحيات حسابك.</p>
+      <p class="login-privacy" id="login-privacy-note" data-label="privacy_note">المعلومات الطبية خاصة. يظهر لك فقط ما تسمح به صلاحيات حسابك.</p>
     </div>
   </section>
 
@@ -173,6 +184,6 @@
 <script src="config.js"></script>
 <script src="cairo-time.js"></script>
 <script src="triage.js?v=1"></script>
-<script src="care.js?v=10"></script>
+<script src="care.js?v=11"></script>
 </body>
 </html>

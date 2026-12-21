@@ -31,6 +31,22 @@ class AccountCreate(Input):
         return self
 
 
+class FamilyRegister(Input):
+    full_name: Short
+    phone: str = Field(pattern=r'^\+?[0-9]{10,15}$')
+    username: str | None = Field(default=None, pattern=r'^[A-Za-z0-9._-]{3,50}$')
+    email: str | None = Field(default=None, min_length=5, max_length=254, pattern=r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+    password: str = Field(min_length=8, max_length=128)
+
+    @model_validator(mode='after')
+    def identifier_required(self):
+        if not self.email and not self.username:
+            raise ValueError('Provide a username or an email address')
+        if self.username:
+            self.username = self.username.lower()
+        return self
+
+
 class AccountUpdate(Input):
     is_active: bool | None = None
     full_name: Short | None = None

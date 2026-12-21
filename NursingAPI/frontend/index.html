@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="styles.css?v=6">
 <link rel="stylesheet" href="phase1.css">
 <link rel="stylesheet" href="triage.css?v=2">
+<link rel="stylesheet" href="aman-theme.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -63,17 +64,18 @@
 </div></section>
 
 <section id="additional-services" class="band"><div class="wrap">
- <div class="section-head"><div><span class="badge">خدمات الرعاية والمتابعة</span><h2 style="margin-top:10px">خدمات تُنسّقها الإدارة لحالتك</h2><p class="muted">اطلب هذه الخدمات من بوابة متابعة المريض، أو تواصل مع الإدارة مباشرة لتنسيق الموعد إذا لم يكن لديك حساب.</p></div></div>
+ <div class="section-head"><div><span class="badge">خدمات الرعاية والأشعات والمتابعة</span><h2 style="margin-top:10px">خدمات متخصصة تُنسّقها الإدارة لحالتك</h2><p class="muted">يمكنك طلب أي خدمة فورًا <strong>بدون إنشاء حساب</strong>، أو اختيار إنشاء حساب متابعة اختياري داخل النموذج.</p></div></div>
  <div class="services-grid">
-  <article class="service"><div class="service-icon">🩸</div><h3>محلول الحديد</h3><p>طلب زيارة منزلية يُراجع قبل تنسيق الموعد والموافقات.</p><a class="service-link" href="care.html?view=family&amp;service=iron_infusion">طلب من حساب المتابعة ←</a></article>
-  <article class="service"><div class="service-icon">📈</div><h3>قياس سكر عشوائي</h3><p>حدد المكان والموعد المفضل لتراجع الإدارة الطلب بسرعة.</p><a class="service-link" href="care.html?view=family&amp;service=random_glucose">طلب من حساب المتابعة ←</a></article>
-  <article class="service"><div class="service-icon">⚕️</div><h3>تركيب أنبوبة التغذية المعدية</h3><p>وضح نوع الأنبوب، وهل هو موجود بالفعل أم مطلوب تركيبه.</p><a class="service-link" href="care.html?view=family&amp;service=feeding_tube">طلب من حساب المتابعة ←</a></article>
-  <article class="service"><div class="service-icon">🧪</div><h3>اختبار حساسية</h3><p>حدد نوع الاختبار والحساسية المشتبه بها في نموذج خاص.</p><a class="service-link" href="care.html?view=family&amp;service=allergy">طلب من حساب المتابعة ←</a></article>
-  <article class="service"><div class="service-icon">🧰</div><h3>جهاز فاكيوم الجروح</h3><p>تفاصيل الجرح واستخدام الجهاز الحالي، مع رفع الصور بموافقة موثقة.</p><a class="service-link" href="care.html?view=family&amp;service=vac">طلب من حساب المتابعة ←</a></article>
-  <article class="service"><div class="service-icon">👨‍⚕️</div><h3>زيارة طبيب</h3><p>حدد مكان الألم والأعراض (صدر/قلب، بطن، عظام) لتوجيه الحالة بأمان وتجهيز الملخص للطبيب.</p><div style="display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:12px"><button type="button" class="btn" id="openDoctorTriage" style="width:100%;padding:8px 12px;font-size:.86rem">🩺 ابدأ تقييم الأعراض الآن</button><a class="service-link" style="padding-top:4px" href="care.html?view=family&amp;service=doctor">طلب من حساب المتابعة ←</a></div></article>
-  <article class="service"><div class="service-icon">🩺</div><h3>علاج طبيعي</h3><p>طلب موعد ومتابعة الجلسات وتقارير التقدم حسب الصلاحيات.</p><a class="service-link" href="care.html?view=family&amp;service=physiotherapy">طلب من حساب المتابعة ←</a></article>
+  <article class="service"><div class="service-icon">🩻</div><h3>أشعة منزلية (X-Ray)</h3><p>طلب أشعة منزلية أو تنسيق فحوصات الأشعة والتحاليل ورفع النتائج على ملف الحالة.</p><button type="button" class="service-link" style="background:none;border:0;padding:12px 0 0;cursor:pointer;font:inherit" data-request-service="أشعة منزلية">اطلب الخدمة بدون حساب ←</button></article>
+  <article class="service"><div class="service-icon">🧰</div><h3>جهاز فاكيوم الجروح</h3><p>تفاصيل الجرح واستخدام الجهاز الحالي — متاح الطلب فورًا بدون حساب مسبق.</p><button type="button" class="service-link" style="background:none;border:0;padding:12px 0 0;cursor:pointer;font:inherit" data-request-service="فاكيوم">اطلب الخدمة بدون حساب ←</button></article>
+  <article class="service"><div class="service-icon">🩺</div><h3>علاج طبيعي</h3><p>طلب جلسة علاج طبيعي منزلية وتنسيق الموعد والأخصائي المناسب.</p><button type="button" class="service-link" style="background:none;border:0;padding:12px 0 0;cursor:pointer;font:inherit" data-request-service="علاج طبيعي">اطلب الخدمة بدون حساب ←</button></article>
+  <article class="service"><div class="service-icon">⚕️</div><h3>تركيب أنبوبة التغذية المعدية</h3><p>وضح نوع الأنبوب، وهل هو موجود بالفعل أم مطلوب تركيبه — بدون شرط إنشاء حساب.</p><button type="button" class="service-link" style="background:none;border:0;padding:12px 0 0;cursor:pointer;font:inherit" data-request-service="أنبوبة تغذية">اطلب الخدمة بدون حساب ←</button></article>
+  <article class="service"><div class="service-icon">🧪</div><h3>اختبار حساسية</h3><p>حدد نوع الاختبار والحساسية المشتبه بها ليتم تنسيق الزيارة المنزلية بسرعة.</p><button type="button" class="service-link" style="background:none;border:0;padding:12px 0 0;cursor:pointer;font:inherit" data-request-service="اختبار حساسية">اطلب الخدمة بدون حساب ←</button></article>
+  <article class="service"><div class="service-icon">🩸</div><h3>محلول الحديد</h3><p>طلب زيارة منزلية يُراجع قبل تنسيق الموعد والموافقات الطبية.</p><button type="button" class="service-link" style="background:none;border:0;padding:12px 0 0;cursor:pointer;font:inherit" data-request-service="محلول الحديد">اطلب الخدمة بدون حساب ←</button></article>
+  <article class="service"><div class="service-icon">📈</div><h3>قياس سكر عشوائي</h3><p>حدد المكان والموعد المفضل لتراجع الإدارة الطلب فورًا بدون حساب.</p><button type="button" class="service-link" style="background:none;border:0;padding:12px 0 0;cursor:pointer;font:inherit" data-request-service="قياس سكر عشوائي">اطلب الخدمة بدون حساب ←</button></article>
+  <article class="service"><div class="service-icon">👨‍⚕️</div><h3>زيارة طبيب</h3><p>حدد مكان الألم والأعراض (صدر/قلب، بطن، عظام) لتوجيه الحالة بأمان وتجهيز الملخص للطبيب.</p><div style="display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:12px"><button type="button" class="btn" id="openDoctorTriage" style="width:100%;padding:8px 12px;font-size:.86rem">🩺 ابدأ تقييم الأعراض الآن</button><button type="button" class="service-link" style="background:none;border:0;padding:4px 0 0;cursor:pointer;font:inherit" data-request-service="زيارة طبيب">اطلب مباشرة بدون حساب ←</button></div></article>
  </div>
- <p class="form-note" style="margin-top:16px">الطلب ليس حجزًا مؤكدًا. تُراجع الإدارة التفاصيل والتوفر والتكلفة قبل التأكيد. <a href="#contact">تواصل مع الإدارة</a> أو <a href="#request">استخدم النموذج السريع</a>.</p>
+ <p class="form-note" style="margin-top:16px">الطلب متاح للجميع بدون تسجيل دخول. تُراجع الإدارة التفاصيل والتوفر والتكلفة قبل التأكيد. <a href="care.html">لديك حساب متابعة مريض؟ سجّل الدخول هنا</a>.</p>
 </div></section>
 <section id="pricing"><div class="wrap">
  <div class="section-head"><div><span class="badge">قائمة الأسعار</span><h2 style="margin-top:10px">أسعار الخدمات</h2>
@@ -108,7 +110,7 @@
  <form id="requestForm"><div class="form-grid">
   <div class="field"><label for="name">الاسم *</label><input id="name" name="name" required autocomplete="name" placeholder="اسم مقدم الطلب"></div>
   <div class="field"><label for="phone">رقم الموبايل *</label><input id="phone" name="phone" required inputmode="tel" autocomplete="tel" placeholder="رقم للتواصل"></div>
-  <div class="field"><label for="service">الخدمة المطلوبة *</label><select id="service" name="service" required><option value="">اختار الخدمة</option><option>الحقن والمحاليل</option><option>غيار الجروح</option><option>قياس العلامات الحيوية</option><option>رعاية كبار السن</option><option>رعاية ما بعد العمليات</option><option>سحب عينات وتحاليل</option><option>تركيب ومتابعة القسطرة</option><option>تمريض منزلي 24 ساعة</option></select></div>
+  <div class="field"><label for="service">الخدمة المطلوبة *</label><select id="service" name="service" required><option value="">اختار الخدمة</option><option>الحقن والمحاليل</option><option>غيار الجروح</option><option>قياس العلامات الحيوية</option><option>رعاية كبار السن</option><option>رعاية ما بعد العمليات</option><option>سحب عينات وتحاليل</option><option>تركيب ومتابعة القسطرة</option><option>تمريض منزلي 24 ساعة</option><option>أشعة منزلية (X-Ray)</option><option>جهاز فاكيوم</option><option>تركيب كانيولا</option><option>تعليق محلول</option><option>حقنة شرجية</option><option>زيارة طبيب باطنة</option><option>زيارة طبيب مخ وأعصاب</option><option>زيارة طبيب مسالك بولية</option><option>زيارة طبيب جراحة</option><option>علاج طبيعي</option><option>تركيب أنبوبة تغذية</option><option>اختبار حساسية</option><option>قياس سكر عشوائي</option></select></div>
   <div class="field"><label for="area">المنطقة داخل الفيوم *</label><input id="area" name="area" required list="areaList" placeholder="مثال: بندر الفيوم"><datalist id="areaList"></datalist><p class="form-note" id="quoteBox" role="status" hidden></p></div>
   <div id="staffPicker" class="field full" hidden><h3>الطاقم المتاح الآن</h3><p class="form-note">الإدارة تؤكد الترشيح حسب التوفر.</p><div id="staffChoices" class="staff-choices"></div><p id="staffSelection" class="form-note" hidden></p></div>
   <div class="field"><label for="address">العنوان بالتفصيل *</label><input id="address" name="address" required maxlength="300" autocomplete="street-address"></div>
@@ -128,6 +130,16 @@
    </div>
   </div>
   <div class="field full"><label for="details">ملاحظات غير حساسة (اختياري)</label><textarea id="details" name="details" maxlength="500" placeholder="اكتب وصفًا مختصرًا للخدمة المطلوبة، من غير تفاصيل طبية حساسة"></textarea></div>
+  <div class="field full">
+   <label style="font-weight:700;cursor:pointer"><input id="createAccountOpt" name="create_account_opt" type="checkbox" style="width:auto;margin-left:8px"> أرغب في إنشاء حساب لمتابعة ملف المريض لاحقًا (اختياري تمامًا — مش شرط لطلب الخدمة)</label>
+   <div id="optionalSignupBox" class="optional-signup-box" hidden>
+    <p class="form-note" style="margin:0">أنشئ اسم مستخدم وكلمة مرور لتتمكن من متابعة المواعيد والتقارير المعتمدة عبر بوابة المريض والأسرة.</p>
+    <div class="signup-grid">
+     <div class="field"><label for="signupUsername">اسم المستخدم (Username)</label><input id="signupUsername" name="signup_username" type="text" pattern="[A-Za-z0-9._-]{3,50}" placeholder="مثال: ahmed.ali"></div>
+     <div class="field"><label for="signupPassword">كلمة المرور (8 أحرف على الأقل)</label><input id="signupPassword" name="signup_password" type="password" minlength="8" autocomplete="new-password" placeholder="كلمة مرور سهلة عليك"></div>
+    </div>
+   </div>
+  </div>
   <div class="field full"><label style="font-weight:400"><input id="consent" name="consent" type="checkbox" required style="width:auto;margin-left:8px"> أوافق على استخدام بياناتي للتواصل معي بخصوص هذا الطلب فقط.</label></div>
   <div class="field full"><button class="btn dark" id="submitBtn" type="submit">إرسال الطلب</button><p class="form-note">لا تستخدم النموذج للطوارئ. سنتواصل معك لتأكيد الطلب.</p></div>
  </div></form><div id="result" class="toast" role="status" aria-live="polite"></div>
@@ -144,6 +156,6 @@
 <dialog id="staffDialog" class="staff-dialog"><div id="staffDialogContent"></div><button id="closeStaffDialog" class="btn dark" type="button">إغلاق</button></dialog>
 <script src="config.js"></script>
 <script src="triage.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

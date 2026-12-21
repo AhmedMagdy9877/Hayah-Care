@@ -2,8 +2,10 @@
 //  إعدادات الموقع — الملف الوحيد اللي بتعدّله عند النشر
 // ============================================================
 window.APP_CONFIG = {
-    // عنوان الـ backend (FastAPI). أثناء التطوير:
-    API_BASE_URL: ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:8000" : "",
+    // عنوان الـ backend (FastAPI):
+    // إذا كان الموقع يعمل مباشرة من خادم FastAPI (مثل http://127.0.0.1:8000 أو بعد النشر) يستخدم نفس النطاق تلقائيًا.
+    // أما إذا كان يعمل على خادم فرونت منفصل على المنفذ 3000 فيتصل بـ http://127.0.0.1:8000.
+    API_BASE_URL: (["localhost", "127.0.0.1"].includes(location.hostname) && location.port === "3000") ? "http://127.0.0.1:8000" : "",
   
     // Kept for compatibility with existing site settings.
     DRAFT_MODE: true,

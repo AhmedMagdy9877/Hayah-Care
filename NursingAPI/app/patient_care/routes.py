@@ -41,6 +41,68 @@ def login(request: Request, form: OAuth2PasswordRequestForm = Depends(), db: Ses
     return {'access_token': create_token(account), 'token_type': 'bearer'}
 
 
+@router.post('/auth/staff-login')
+def staff_login(request: Request, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    import hashlib
+    from app.core.security import create_access_token
+    identifier = form.username.strip().lower()
+    enforce('rl:care:staff-login:ip:' + (request.client.host if request.client else 'unknown'), settings.LOGIN_RATE_LIMIT, settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS)
+    enforce('rl:care:staff-login:' + hashlib.sha256(identifier.encode()).hexdigest(), settings.LOGIN_RATE_LIMIT, settings.LOGIN_RATE_LIMIT_WINDOW_SECONDS)
+
+    # 1. Try AdminUser first
+    admin = db.scalar(select(AdminUser).where(func.lower(AdminUser.email) == identifier))
+    if admin:
+        if not verify_password(form.password, admin.password_hash) or not admin.is_active:
+            raise DomainError(401, 'INVALID_CREDENTIALS', 'اسم المستخدم أو كلمة المرور غير صحيحة.')
+        token = create_access_token(admin.id, admin.role.value)
+        actor = {'key': f'admin:{admin.id}', 'name': admin.full_name}
+        svc.audit(db, actor, 'login', str(admin.id))
+        svc.commit(db)
+        return {'access_token': token, 'token_type': 'bearer', 'portal': 'admin'}
+
+    # 2. Otherwise try CareAccount (staff roles only: nurse, doctor, therapist)
+    account = repo.account_by_login(db, identifier)
+    valid = verify_password(form.password, account.password_hash if account else DUMMY_HASH)
+    if not account or not valid or not account.is_active:
+        raise DomainError(401, 'INVALID_CREDENTIALS', 'اسم المستخدم أو كلمة المرور غير صحيحة.')
+    if account.role not in ('nurse', 'doctor', 'therapist'):
+        raise DomainError(403, 'USE_FAMILY_PORTAL', 'هذا الحساب خاص بالمريض/الأسرة. يرجى الدخول من بوابة المريض والأسرة.')
+    actor = {'key': f'care:{account.id}', 'name': account.full_name}
+    svc.audit(db, actor, 'login', str(account.id))
+    svc.commit(db)
+    return {'access_token': create_token(account), 'token_type': 'bearer', 'portal': 'nurse'}
+
+
+@router.post('/auth/register', status_code=201)
+def register_family(request: Request, data: s.FamilyRegister, db: Session = Depends(get_db)):
+    enforce('rl:care:register:ip:' + (request.client.host if request.client else 'unknown'), 10, 3600)
+    uname = data.username.lower() if data.username else None
+    email = data.email.lower() if data.email else f'{uname}@users.amancare.local'
+    if uname and repo.account_by_username(db, uname):
+        raise DomainError(409, 'USERNAME_EXISTS', 'اسم المستخدم مسجل بالفعل. اختر اسمًا آخر أو سجّل الدخول.')
+    if repo.account_by_email(db, email):
+        raise DomainError(409, 'EMAIL_EXISTS', 'البريد الإلكتروني مسجل بالفعل. يمكنك تسجيل الدخول مباشرة.')
+    account = CareAccount(
+        username=uname,
+        email=email,
+        full_name=data.full_name,
+        role='family',
+        phone=data.phone,
+        password_hash=hash_password(data.password),
+        is_active=True,
+    )
+    db.add(account)
+    db.flush()
+    actor = {'key': f'care:{account.id}', 'name': account.full_name}
+    svc.audit(db, actor, 'self_register', str(account.id), after={'username': uname, 'role': 'family'})
+    svc.commit(db)
+    return {
+        'access_token': create_token(account),
+        'token_type': 'bearer',
+        'user': {'id': account.id, 'username': account.username, 'email': account.email, 'full_name': account.full_name, 'role': 'family'},
+    }
+
+
 @router.get('/notification-settings')
 def notification_settings(actor: dict = Depends(current_actor), db: Session = Depends(get_db)):
     from app.patient_care.notifications import configuration
